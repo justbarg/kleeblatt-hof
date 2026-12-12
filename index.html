@@ -186,6 +186,7 @@ body.xmas .tb{background:#c8302a;border-color:#6a1010}body.xmas #tE{background:#
 <p style="margin:4px 0">Boden mit der Hacke lockern, Samen pflanzen und jeden Tag gießen. Reife Pflanzen mit E ernten und mit E in die Versandkiste neben deinem Haus legen: Über Nacht wird alles bezahlt. Werkzeuge kosten Energie. Iss etwas oder schlafe (E an deiner Haustür). Um 2 Uhr nachts fällst du vor Müdigkeit um.</p>
 <p style="margin:4px 0">Gretas Laden (9–17 Uhr) liegt im Dorf östlich deines Hofs. Am See wartet Bruno, der alte Angler. Beim Angeln: warten, bis das ! erscheint, dann Leertaste und dreimal im grünen Bereich treffen.</p>
 <p style="margin:4px 0">Der alte Stollen liegt ganz oben auf deinem Hof. Zerschlage Steine mit der Spitzhacke: darin stecken Kohle, Erze und Edelsteine, und irgendwo eine Leiter nach unten. Schleime und Fledermäuse wehrst du mit dem Schwert ab. Das Herz zeigt dein Leben, Essen heilt. Alle 5 Ebenen bringt dich der Förderkorb direkt hinunter.</p>
+<p style="margin:4px 0">In der Mine triffst du oft Friederich, den Bergmann mit der Taschenlampe: Er hat immer einen guten Überlebenstipp. Auf dem Dorfplatz sitzt die Königen auf ihrem Thron. Sprich sie an!</p>
 <p style="margin:4px 0">Im Pause-Menü (Esc) und auf dem Titelbild schaltest du das Weihnachts-Design an und aus: Schnee, geschmückte Bäume, Weihnachtsmarkt mit Lebkuchen, du als Weihnachtsmann und die Dorfbewohner als Elfen.</p>
 <div class="row end"><button class="btn" data-close>Alles klar</button></div></div></div>
 
@@ -302,6 +303,20 @@ const NPCDEF=[
    r:'Regen. Perfektes Angelwetter. Was machst du noch hier?',again:'Was ist? Du verscheuchst mir die Fische.',
    gl:'… Na sowas. Das ist ja ein Prachtstück. Danke.',gk:'Hm. Danke. Kann ich brauchen.',gn:'Hmpf. Danke.',gh:'Blumen? Was soll ich alter Mann mit Blumen?'}},
 ];
+const QUEEN={komp:['Ach, wie schön, dass du mich besuchst! Dein Lächeln strahlt heller als meine Krone.','Du bist mutig, klug und richtig lustig. So jemanden wünscht sich jedes Königreich!','Deine Felder sehen prächtig aus. Du bist ein echter Meisterbauer!','Ich habe gehört, du hilfst allen im Dorf. Du hast ein Herz aus Gold!','Du bist heute wieder ganz besonders toll. Glaub mir, ich bin die Königen, ich kenne mich da aus.','Wenn es einen Orden für die freundlichste Person im Land gäbe, bekämst du ihn von mir!','Du bist so schlau, du könntest glatt meine königliche Beraterin oder mein königlicher Berater werden.','Weißt du was? Du machst die Welt jeden Tag ein kleines bisschen schöner.','Du hast so tolle Ideen! Davon bräuchte mein ganzes Königreich mehr.','Wie fleißig du bist! Darauf kannst du richtig stolz sein.'],
+ frag:['Sag mal, sind deine Hausaufgaben schon fertig?','Hast du deine Hausaufgaben ordentlich gemacht? Wer fleißig lernt, wird klug wie eine Königen!','Und, sind die Umsonst-Arbeiten erledigt? Zimmer aufräumen, Tisch decken, Müll rausbringen?','Hast du heute schon bei den Umsonst-Arbeiten geholfen? Das gehört zu echten Heldinnen und Helden dazu.','Erst die Hausaufgaben, dann die Umsonst-Arbeiten, dann das Vergnügen. Ist alles erledigt?'],
+ mahn:['Und denk dran: Sei immer lieb und artig. Und verkloppe deine Geschwister nicht!','Versprich mir, dass du lieb und artig bist. Geschwister werden umarmt, nicht verkloppt!','Ein königlicher Befehl: lieb sein, artig sein und keine Geschwister verkloppen!','Sei lieb zu deinen Geschwistern. Auch wenn sie nerven. Gerade dann!','Bleib lieb und artig, mein Schatz. Und lass deine Geschwister heil!']};
+const FTIPS=['Glück auf! Geh nie ohne Essen in den Stollen. Ein voller Bauch kämpft besser.','Wenn dein Herz rot leuchtet, geh nach oben. Ein kluger Bergmann weiß, wann er umkehren muss.','Licht ist Leben! Ohne meine Taschenlampe gehe ich keinen Schritt. Bleib du auch immer im Hellen.','Schleime hüpfen, bevor sie angreifen. Weich aus und schlag zu, wenn sie gelandet sind.','Sag immer jemandem Bescheid, wohin du gehst. Das gilt im Berg und überall sonst.','Wasser, Essen, Werkzeug: Diese drei Dinge entscheiden, ob du sicher wieder rauskommst.','Fledermäuse fliegen im Zickzack. Warte, bis sie nah sind, dann schlag zu.','Wenn du dich verirrst: stehen bleiben, durchatmen, nachdenken. Panik hat noch niemanden gerettet.','Die Leiter nach oben ist deine beste Freundin. Merk dir immer, wo sie steht.','Unter jedem Stein kann die Leiter liegen. Geduld ist das wichtigste Werkzeug im Berg.','Merk dir die Dreierregel: drei Minuten ohne Luft, drei Tage ohne Wasser, drei Wochen ohne Essen.','Wer müde ist, macht Fehler. Um Mitternacht gehört man ins Bett, nicht in den Stollen!','Edelsteine schimmern farbig im Gestein. Schau genau hin, bevor du hackst.','Kälte ist gefährlicher als Hunger. Wer draußen ist, zieht sich warm an.','Trau keinem Weg, den du nicht kennst. Lieber einmal mehr umdrehen als einmal zu viel weitergehen.'];
+NPCDEF.push(
+ {id:'friederich',n:'Friederich',dat:'Friederich',mine:1,always:1,lamp:1,col:{skin:'#e8b088',hair:'#6a4020',shirt:'#2a4a7a',pants:'#2a3a5a',helmet:1,stache:1,shoe:'#2a2a2a'},area:[1,1,26,18],
+  love:['eintopf','kohle','lebkuchen','fischbrot'],like:i=>!!ITEMS[i].e||['kupfer','eisen','golderz'].includes(i),hate:i=>['narzisse','mohn','kamille'].includes(i),
+  talkLines:()=>{const out=[];if(!G.metF){G.metF=1;out.push('Glück auf! Ich bin Friederich, Bergmann, seit ich denken kann.');add('tee',2,true);out.push('Hier, zwei Kräutertees für den Notfall. Die haben mich schon oft gerettet.');}
+   let t;do{t=pick(FTIPS);}while(t===G.lastTip&&FTIPS.length>1);G.lastTip=t;out.push(t);return out;},
+  L:{gl:'Glück auf! Das ist ja großartig. Danke dir, Kumpel!',gk:'Das kann ich hier unten gut gebrauchen. Danke!',gn:'Danke schön. Nett von dir.',gh:'Blumen? Die welken hier unten doch sofort.'}},
+ {id:'koenigen',n:'Die Königen',dat:'der Königen',always:1,static:1,sit:1,seat:{x:58,y:24},col:{skin:'#f1c9a5',hair:'#5a2a1a',shirt:'#7a2a9a',pants:'#7a2a9a',long:1,crown:1,dress:1,shoe:'#7a2a9a'},area:[58,24,58,24],
+  love:['lebkuchen','straw','rubin','amethyst','narzisse','mohn'],like:i=>!!(ITEMS[i].fo||ITEMS[i].crop||GEMS.includes(i)),hate:i=>['schleim','fluegel','kohle'].includes(i),
+  talkLines:()=>[pick(QUEEN.komp),pick(QUEEN.frag),pick(QUEEN.mahn)],
+  L:{gl:'Oh, wie wunderbar! Das kommt in meine königliche Schatzkammer. Du bist ein Schatz!',gk:'Vielen Dank, du bist wirklich lieb!',gn:'Danke schön, wie aufmerksam von dir!',gh:'Hmm, das ist ein bisschen glibberig für eine Königen. Aber danke!'}});
 const PLAYERCOL={skin:'#f2c79e',hair:'#6b3e1e',shirt:'#3f8fd0',pants:'#5a4632',cap:'#d0402a'};
 const SANTA={skin:'#f2c79e',hair:'#f4f4f4',shirt:'#d42a2a',pants:'#b81e1e',beard:1,santa:1,shoe:'#1a1a1a'};
 const XCOL={greta:{skin:'#f1c19b',hair:'#8a3a1a',shirt:'#2f8a3a',pants:'#c8302a',elf:'#c8302a',trim:'#f2c14e',shoe:'#c8302a'},
@@ -388,6 +403,11 @@ function drawChar(g,c,d,f){
  if(c.bun)R(g,hc,6,0,4,3);
  if(c.beard&&d!==1){if(d===0)R(g,hc,5,8,6,3);else R(g,hc,d===2?4:7,8,5,3);}
  if(c.cap){R(g,c.cap,3,1,10,3);if(d===0)R(g,shade(c.cap,-35),3,4,10,1);if(d===2)R(g,c.cap,1,3,4,1);if(d===3)R(g,c.cap,11,3,4,1);}
+ if(c.dress){R(g,c.shirt,3,15,10,7);R(g,shade(c.shirt,-35),3,21,10,1);R(g,'#f2c14e',3,17,10,1);R(g,'#f4f4f4',4,10,8,2);R(g,'#1a1a1a',5,10,1,1);R(g,'#1a1a1a',8,11,1,1);R(g,'#1a1a1a',10,10,1,1);if(d===0){R(g,'#f2c14e',13,8,1,9);R(g,'#f2c14e',12,6,3,2);R(g,'#e8303c',13,6,1,1);}}
+ if(c.crown){R(g,'#f2c14e',4,1,8,2);R(g,'#f2c14e',4,0,1,1);R(g,'#f2c14e',7,0,2,1);R(g,'#f2c14e',11,0,1,1);R(g,'#e8303c',7,1,2,1);R(g,'#40a0ff',5,2,1,1);R(g,'#40d080',10,2,1,1);}
+ if(c.helmet){R(g,'#f2c14e',4,0,8,3);R(g,'#f6d870',5,0,3,1);R(g,'#c89a20',2,3,12,1);if(d===0)R(g,'#fff7b0',7,1,2,2);if(d===2)R(g,'#fff7b0',3,1,2,2);if(d===3)R(g,'#fff7b0',11,1,2,2);
+  R(g,'#f08a24',4,13,8,1);R(g,'#c8c8c8',4,14,8,1);if(c.stache&&d!==1){if(d===0)R(g,c.hair,6,9,4,1);else R(g,c.hair,d===2?4:8,9,4,1);}
+  if(d===0){R(g,'#4a4a52',12,15,2,4);R(g,'#fff7b0',12,19,2,1);}else if(d===2){R(g,'#4a4a52',3,14,4,2);R(g,'#fff7b0',2,14,1,2);}else if(d===3){R(g,'#4a4a52',9,14,4,2);R(g,'#fff7b0',13,14,1,2);}}
  if(c.santa){const W='#f4f4f4';R(g,'#1a1a1a',4,15,8,1);if(d===0){R(g,'#f2c14e',7,15,2,1);R(g,W,7,11,2,4);}R(g,W,4,17,8,1);if(d<2){R(g,W,3,15,1,1);R(g,W,12,15,1,1);}
   R(g,'#d42a2a',4,0,8,3);R(g,W,3,2,10,2);if(d===2){R(g,'#d42a2a',1,0,3,2);R(g,W,0,1,2,2);}else{R(g,'#d42a2a',12,0,3,2);R(g,W,14,1,2,2);}
   if(d===0){R(g,c.skin,7,9,2,1);R(g,'#e89a8a',7,8,2,1);}}
@@ -463,6 +483,9 @@ function bldSprite(b){const w=b.w*T,h=(b.h+1)*T,dx=b.door?(b.door.x-b.x)*T:0;
  const P={house:['#c89a62','#a8784a','#b5462e','#d8664a'],shop:['#e8dcc0','#c8b890','#3d6fb0','#5d8fd0'],lina:['#f0d070','#d0b050','#7a5aa0','#9a7ac0'],bruno:['#8a5a32','#6a4020','#5a6a3a','#7a8a4a']}[b.k];
  b.win=[];
  return mk(w,h,g=>{
+  if(b.k==='throne'){R(g,'#a8781e',1,2,14,28);R(g,'#f2c14e',2,3,12,26);R(g,'#8a1a3a',4,6,8,14);R(g,'#b02a50',5,7,6,12);R(g,'#f2c14e',6,0,4,3);R(g,'#e8303c',7,1,2,1);
+   R(g,'#a8781e',0,18,16,4);R(g,'#f2c14e',0,18,16,2);R(g,'#8a1a3a',3,21,10,4);R(g,'#a8781e',2,25,2,7);R(g,'#a8781e',12,25,2,7);R(g,'#fff7b0',3,4,1,1);R(g,'#fff7b0',12,4,1,1);
+   if(X){R(g,'#f4f8fb',1,1,14,2);for(let x=2;x<14;x+=3)R(g,XLC[x%5],x,18,2,2);}b.win=[];return;}
   if(b.k==='mine'){O(g,'#4a3e34',24,31,24,17);O(g,'#7a6a5a',24,27,22,16);O(g,'#968470',15,18,8,6);O(g,'#968470',34,22,6,4);O(g,'#5a4c40',38,34,8,6);
    O(g,'#0a0806',24,40,9,11);R(g,'#0a0806',15,40,18,8);R(g,'#7a4a22',13,28,4,20);R(g,'#7a4a22',31,28,4,20);R(g,'#8a5a2a',11,25,26,4);R(g,'#5a3a1e',11,29,26,1);
    R(g,'#2a2a30',37,30,5,7);R(g,'#f6d67a',38,31,3,5);R(g,'#5a3a1e',2,38,10,7);R(g,'#c9a46a',3,39,8,5);R(g,'#5a3a1e',6,45,2,3);
@@ -487,7 +510,7 @@ const farmGround=new Uint8Array(64*48),farmBmap=new Int16Array(64*48),farmObject
 let ground=farmGround,bmap=farmBmap,objects=farmObjects,scene='farm',M=null,FARM=null;
 const onFarm=()=>scene==='farm';
 let buildings=[],groundCv=null,G=null,npcs=[];
-const BLD=[{x:8,y:4,w:5,h:4,k:'house'},{x:44,y:6,w:6,h:4,k:'shop'},{x:54,y:5,w:5,h:4,k:'lina'},{x:44,y:33,w:5,h:4,k:'bruno'},{x:51,y:23,w:3,h:2,k:'fountain',nodoor:1},{x:24,y:2,w:3,h:2,k:'mine'}];
+const BLD=[{x:8,y:4,w:5,h:4,k:'house'},{x:44,y:6,w:6,h:4,k:'shop'},{x:54,y:5,w:5,h:4,k:'lina'},{x:44,y:33,w:5,h:4,k:'bruno'},{x:51,y:23,w:3,h:2,k:'fountain',nodoor:1},{x:24,y:2,w:3,h:2,k:'mine'},{x:58,y:24,w:1,h:1,k:'throne',nodoor:1}];
 const LAMPS=[[44,19],[60,19],[44,30],[60,30],[45,11],[53,11]];
 function setupWorld(){
  buildings=BLD.map(b=>({...b,door:b.nodoor?null:{x:b.x+Math.floor(b.w/2),y:b.y+b.h-1}}));
@@ -536,10 +559,10 @@ function buildGround(){const s=X?3:G.season;groundX=X;groundCv=mk(W*T,H*T,g=>{fo
 /* ---------- Spieler & Zustand ---------- */
 const P={x:0,y:0,dir:0,anim:0,energy:100,maxE:100,gold:500,inv:Array(30).fill(null),invSize:20,sel:0,can:40,canMax:40,busy:false,cd:0,swing:0,swingId:null,moving:false};
 let pFrames=charFrames(X?SANTA:PLAYERCOL);
-const npcCol=d=>X?XCOL[d.id]:d.col;
+const npcCol=d=>X&&XCOL[d.id]?XCOL[d.id]:d.col;
 function newGame(){
  leaveMine(true);
- G={day:1,season:0,year:1,time:360,rain:false,rainT:false,bin:[],talked:{},gifted:{},f:{greta:0,lina:0,bruno:0},upg:{},pine:0,mineMax:0,mineChest:0};
+ G={day:1,season:0,year:1,time:360,rain:false,rainT:false,bin:[],talked:{},gifted:{},f:{},upg:{},pine:0,mineMax:0,mineChest:0};for(const d of NPCDEF)G.f[d.id]=0;
  Object.assign(P,{x:10.5*T,y:9*T-2,dir:0,energy:100,maxE:100,gold:500,invSize:20,canMax:40,can:40,inv:Array(30).fill(null),sel:0,busy:false,cd:0,swing:0,goal:null,hp:100,maxHp:100,iv:0});
  delete ICON.can2;delete ICON.sword2;
  for(const i of['hoe','can','axe','pick','sickle','rod'])add(i,1,true);add('radish_s',15,true);
@@ -560,9 +583,11 @@ function takeAt(i,n=1){const s=P.inv[i];if(!s)return;s.n-=n;if(s.n<=0)P.inv[i]=n
 /* ---------- NPCs ---------- */
 function solidAt(tx,ty){if(!inb(tx,ty))return true;const i=idx(tx,ty);if(ground[i]===2||ground[i]===6||bmap[i]||xdAt(tx,ty))return true;const o=objects.get(K(tx,ty));return !!(o&&o.t!=='forage'&&o.t!=='ladder'&&o.t!=='up');}
 function randTile(a){for(let i=0;i<200;i++){const x=rnd(a[0],a[2]),y=rnd(a[1],a[3]);if(!solidAt(x,y))return{x,y};}return{x:a[0],y:a[1]};}
-function spawnNPCs(){npcs=NPCDEF.map(d=>{const t=d.post&&G.time>=d.post.from&&G.time<d.post.to?{x:d.post.x,y:d.post.y}:randTile(d.area);return{def:d,fr:charFrames(npcCol(d)),x:(t.x+.5)*T,y:(t.y+1)*T-2,dir:0,anim:0,tgt:null,wait:rnd(1,3),stuck:0,vis:true,talkT:0,moving:false};});}
+function mkNPC(d,t){const n={def:d,fr:charFrames(npcCol(d)),x:(t.x+.5)*T,y:(t.y+1)*T-2,dir:0,anim:0,tgt:null,wait:rnd(1,3),stuck:0,vis:true,talkT:0,moving:false};if(d.seat){n.x=(d.seat.x+.5)*T;n.y=(d.seat.y+1)*T+1;}return n;}
+function spawnNPCs(){npcs=NPCDEF.filter(d=>!d.mine).map(d=>mkNPC(d,d.seat||(d.post&&G.time>=d.post.from&&G.time<d.post.to?{x:d.post.x,y:d.post.y}:randTile(d.area))));}
 function updNPC(n,dt){
- n.vis=G.time>=420&&G.time<1260;n.moving=false;if(!n.vis)return;
+ n.vis=!!n.def.always||(G.time>=420&&G.time<1260);n.moving=false;if(!n.vis)return;
+ if(n.def.static){if(n.talkT>0)n.talkT-=dt;else n.dir=0;return;}
  if(n.talkT>0){n.talkT-=dt;return;}
  const d=n.def,post=d.post&&G.time>=d.post.from&&G.time<d.post.to;
  if(post)n.tgt={x:d.post.x,y:d.post.y};
@@ -582,15 +607,15 @@ const hearts=id=>Math.floor(G.f[id]/100);
 function addF(id,v){G.f[id]=Math.max(0,Math.min(1000,G.f[id]+v));}
 function npcAt(x,y){const cx=(x+.5)*T,cy=(y+.5)*T;let best=null,bd=15;for(const n of npcs){if(!n.vis)continue;const d=Math.hypot(n.x-cx,(n.y-6)-cy);if(d<bd){bd=d;best=n;}}if(best)return best;
  for(const n of npcs){if(n.vis&&Math.hypot(n.x-P.x,n.y-P.y)<20)return n;}return null;}
-function lineFor(n){const L=n.def.L,h=hearts(n.def.id);if(X&&hash(dayId(),n.def.id.length,11)<.6)return XLINES[n.def.id][Math.floor(hash(dayId(),n.def.id.length,12)*3)];if(G.rain&&G.season<3&&hash(dayId(),n.def.id.length,5)<.5)return L.r;
+function lineFor(n){const L=n.def.L,h=hearts(n.def.id);if(X&&XLINES[n.def.id]&&hash(dayId(),n.def.id.length,11)<.6)return XLINES[n.def.id][Math.floor(hash(dayId(),n.def.id.length,12)*3)];if(G.rain&&G.season<3&&hash(dayId(),n.def.id.length,5)<.5)return L.r;
  let pool=[...L.a];if(h>=3)pool=pool.concat(L.b);if(h>=6)pool=pool.concat(L.c);pool.push(L.s[G.season]);return pool[Math.floor(hash(dayId(),n.def.id.length*7)*pool.length)];}
 function faceNPC(n){const dx=P.x-n.x,dy=P.y-n.y;n.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0);n.talkT=4;}
-function talk(n){faceNPC(n);const id=n.def.id;let line;if(G.talked[id]===dayId())line=n.def.L.again;else{line=lineFor(n);G.talked[id]=dayId();addF(id,20);}say(n.def.n,[line],n);}
+function talk(n){faceNPC(n);const id=n.def.id;if(n.def.talkLines){if(G.talked[id]!==dayId()){G.talked[id]=dayId();addF(id,20);}say(n.def.n,n.def.talkLines(),n);return;}let line;if(G.talked[id]===dayId())line=n.def.L.again;else{line=lineFor(n);G.talked[id]=dayId();addF(id,20);}say(n.def.n,[line],n);}
 function gift(){const t=target(),n=npcAt(t.x,t.y);if(!n){toast('Stell dich vor eine Person, um ihr etwas zu schenken.');return;}
  const s=P.inv[P.sel];if(!s||ITEMS[s.id].tool){toast('Wähle in der Werkzeugleiste etwas zum Verschenken.');return;}
  faceNPC(n);const d=n.def;if(G.gifted[d.id]===dayId()){say(d.n,['Du hast mir heute schon etwas geschenkt. Das reicht völlig!'],n);return;}
  const id=s.id;let k='gn',v=20;if(d.love.includes(id)){k='gl';v=80;}else if(d.hate(id)){k='gh';v=-30;}else if(d.like(id)){k='gk';v=45;}
- takeAt(P.sel,1);G.gifted[d.id]=dayId();addF(d.id,v);sfx(v>0?'coin':'bad');say(d.n,[d.L[k]],n);toast('Freundschaft mit '+d.n+(v>0?' +':' ')+v);}
+ takeAt(P.sel,1);G.gifted[d.id]=dayId();addF(d.id,v);sfx(v>0?'coin':'bad');say(d.n,[d.L[k]],n);toast('Freundschaft mit '+(d.dat||d.n)+(v>0?' +':' ')+v);}
 
 /* ---------- Aktionen ---------- */
 const ptile=()=>({x:Math.floor(P.x/T),y:Math.floor((P.y-3)/T)});
@@ -714,12 +739,13 @@ function genMine(f){
   if(g[y*w+x]===5){R(gg,B[2],X,Y,T,T);for(let i=0;i<5;i++)R(gg,hash(x,y,i+60)<.5?B[0]:shade(B[2],-15),X+Math.floor(hash(x,y,i)*15),Y+Math.floor(hash(x,y,i+7)*15),2,1);}
   else{R(gg,'#100c0a',X,Y,T,T);if(y+1<h&&g[(y+1)*w+x]===5){R(gg,shade(B[2],-25),X,Y+6,T,10);R(gg,B[0],X,Y+5,T,2);for(let i=0;i<3;i++)R(gg,shade(B[2],-45),X+Math.floor(hash(x,y,i+90)*14),Y+8+Math.floor(hash(x,y,i+91)*6),2,2);}
    for(let i=0;i<2;i++)R(gg,'#241c16',X+Math.floor(hash(x,y,i+30)*14),Y+Math.floor(hash(x,y,i+31)*5),2,1);}}});
- return{floor:f,band,w,h,g,b:new Int16Array(w*h),objs,cv,mons,sx,sy,rocks,rocks0:Math.max(1,rocks),ladder:0};
+ const mnpcs=[];if(f===1||f%5===0||Math.random()<.5){const c=free.filter(([x,y])=>!far(x,y,2)||(!far(x,y,7)&&!objs.has(x+','+y)));const sp=c.filter(([x,y])=>!objs.has(x+','+y)&&(x!==sx||y!==sy));if(sp.length){const[fx,fy]=pick(sp);const d=NPCDEF.find(z=>z.id==='friederich');d.area=[1,1,w-2,h-2];mnpcs.push(mkNPC(d,{x:fx,y:fy}));}}
+ return{floor:f,band,w,h,g,b:new Int16Array(w*h),objs,cv,mons,sx,sy,rocks,rocks0:Math.max(1,rocks),ladder:0,npcs:mnpcs};
 }
 function transition(fn){state='trans';$('fade').classList.add('on');setTimeout(()=>{fn();$('fade').classList.remove('on');state='play';hudKey='';},380);}
 function enterMine(f){if(state!=='play')return;FI=null;P.busy=false;transition(()=>{
  if(onFarm())FARM={buildings,groundCv,npcs};
- M=genMine(f);scene='mine';W=M.w;H=M.h;ground=M.g;bmap=M.b;objects=M.objs;buildings=[];groundCv=M.cv;npcs=[];
+ M=genMine(f);scene='mine';W=M.w;H=M.h;ground=M.g;bmap=M.b;objects=M.objs;buildings=[];groundCv=M.cv;npcs=M.npcs;
  P.x=(M.sx+.5)*T;P.y=(M.sy+2)*T-2;P.dir=0;P.goal=null;
  const first=!G.mineMax;G.mineMax=Math.max(G.mineMax||0,f);toast('Mine · Ebene '+f+(f%5===0?' · Aufzug freigeschaltet':''));
  if(first&&!count('sword')){add('sword',1,true);say('Alter Stollen',['An der Wand lehnt ein Schwert mit einem Zettel daran …','»Für Notfälle. Pass auf die Schleime auf! Mit der Spitzhacke findest du unter den Steinen Leitern nach unten. Bruno«','Tipp: Wähle das Schwert in der Werkzeugleiste und greife mit Benutzen an. Essen heilt dich.']);}});}
@@ -812,7 +838,7 @@ const timeStr=t=>{let h=Math.floor(t/60)%24,m=t%60;return h+':'+(m<10?'0':'')+m;
 function save(){try{localStorage.setItem(SK,JSON.stringify({v:1,G,P:{gold:P.gold,energy:P.energy,maxE:P.maxE,inv:P.inv,invSize:P.invSize,can:P.can,canMax:P.canMax,sel:P.sel,hp:P.hp,maxHp:P.maxHp},obj:[...farmObjects],soil:[...soil],crops:[...crops]}));return true;}catch(e){return false;}}
 function hasSave(){try{return !!localStorage.getItem(SK);}catch(e){return false;}}
 function load(){try{const d=JSON.parse(localStorage.getItem(SK));if(!d||d.v!==1)return false;
- leaveMine(true);G=d.G;G.mineMax=G.mineMax||0;G.mineChest=G.mineChest||0;Object.assign(P,{hp:100,maxHp:100},d.P,{x:10.5*T,y:9*T-2,dir:0,busy:false,cd:0,swing:0,goal:null,iv:0});G.time=360;
+ leaveMine(true);G=d.G;for(const nd of NPCDEF)G.f[nd.id]=G.f[nd.id]||0;G.mineMax=G.mineMax||0;G.mineChest=G.mineChest||0;Object.assign(P,{hp:100,maxHp:100},d.P,{x:10.5*T,y:9*T-2,dir:0,busy:false,cd:0,swing:0,goal:null,iv:0});G.time=360;
  setupWorld();objects.clear();for(const[k,v]of d.obj)objects.set(k,v);soil.clear();for(const[k,v]of d.soil)soil.set(k,v);crops.clear();for(const[k,v]of d.crops)crops.set(k,v);
  for(const b of buildings){for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++){objects.delete(K(x,y));soil.delete(K(x,y));crops.delete(K(x,y));}}
  for(let y=4;y<=6;y++){objects.delete(K(25,y));soil.delete(K(25,y));crops.delete(K(25,y));}
@@ -1000,7 +1026,7 @@ function update(dt){
 function canStand(x,y){for(const[a,b]of[[-5,-5],[5,-5],[-5,-.5],[5,-.5]])if(solidAt(Math.floor((x+a)/T),Math.floor((y+b)/T)))return false;return true;}
 
 /* ---------- Render ---------- */
-let drops=[];
+let drops=[],fogCv=null;
 function darkness(){const t=G.time;let d=t<420?.22*(420-t)/60:t<1080?0:Math.min(.58,(t-1080)/240*.58);if(G.rain)d+=.12;return Math.min(.65,d);}
 function drawObj(o,x,y,dt){const xm=X&&onFarm(),X0=x*T,Y=y*T,s=xm?3:G.season;{const X=X0;let sx=0;if(o.shake>0){o.shake-=dt;sx=Math.sin(o.shake*60)*1.5;}
  switch(o.t){
@@ -1049,6 +1075,7 @@ function render(dt){
  const ph=Math.floor(performance.now()/650);
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=idx(x,y);
   if(ground[i]===2&&hash(x,y,ph)<.18)R(ctx,'rgba(255,255,255,.45)',x*T+Math.floor(hash(x,y,ph+1)*11),y*T+3+Math.floor(hash(x,y,ph+2)*10),4,1);
+  if(!M&&x===58&&y>=25&&y<=27){R(ctx,'#a01a2a',x*T+2,y*T,12,T);R(ctx,'#f2c14e',x*T+2,y*T,1,T);R(ctx,'#f2c14e',x*T+13,y*T,1,T);}
   const s=M?null:soil.get(K(x,y));if(s)ctx.drawImage(spr('soil'+(s.w?1:0),()=>soilSprite(s.w)),x*T,y*T);}
  const list=[];
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=K(x,y),o=objects.get(k);if(o)list.push([(y+1)*T-(o.t==='forage'?8:0),0,o,x,y]);
@@ -1063,7 +1090,7 @@ function render(dt){
   if(e[1]===0)drawObj(e[2],e[3],e[4],dt);
   else if(e[1]===1){const c=e[2],C=CROPS[c.c],st=c.dead?5:c.d>=C.days?4:c.d===0?0:Math.min(3,1+Math.floor(c.d/C.days*3));ctx.drawImage(spr('c_'+c.c+st,()=>cropSprite(c.c,st)),e[3]*T,e[4]*T-8);}
   else if(e[1]===2){const b=e[2];if(!b.spr)b.spr=bldSprite(b);ctx.drawImage(b.spr,b.x*T,(b.y-1)*T);}
-  else if(e[1]===3){const n=e[2];drawChr(n.fr,n.x,n.y,n.dir,n.moving,n.anim);}
+  else if(e[1]===3){const n=e[2];drawChr(n.fr,n.x,n.y-(n.def.sit?7:0),n.dir,n.moving,n.anim);}
   else if(e[1]===6)drawDeco(e[2]);
   else if(e[1]===5){const m=e[2];ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(m.x,m.y-1,6,2,0,0,7);ctx.fill();if(m.hurt>0)ctx.globalAlpha=.55;
    if(m.k==='bat'){const f=Math.floor(m.anim*8)%2;ctx.drawImage(spr('bat'+f,()=>batSprite(f)),m.x-8,m.y-22+Math.sin(m.anim*4)*2);}
@@ -1075,7 +1102,13 @@ function render(dt){
  for(const p of parts)R(ctx,p.col,p.x,p.y,1.5,1.5);
  // Bildschirm-Ebene
  ctx.setTransform(1,0,0,1,0,0);
- if(M){const px=P.x*S-camX,py=(P.y-10)*S-camY,gr=ctx.createRadialGradient(px,py,0,px,py,120*S);gr.addColorStop(0,'rgba(8,6,10,0)');gr.addColorStop(.55,'rgba(8,6,10,.15)');gr.addColorStop(1,'rgba(8,6,10,.82)');ctx.fillStyle=gr;ctx.fillRect(0,0,cv.width,cv.height);}
+ if(M){if(!fogCv||fogCv.width!==cv.width||fogCv.height!==cv.height){fogCv=document.createElement('canvas');fogCv.width=cv.width;fogCv.height=cv.height;}
+  const fg=fogCv.getContext('2d');fg.globalCompositeOperation='source-over';fg.clearRect(0,0,fogCv.width,fogCv.height);fg.fillStyle='rgba(8,6,10,.84)';fg.fillRect(0,0,fogCv.width,fogCv.height);fg.globalCompositeOperation='destination-out';
+  const hole=(wx,wy,r)=>{const sx=wx*S-camX,sy=wy*S-camY,g2=fg.createRadialGradient(sx,sy,0,sx,sy,r*S);g2.addColorStop(0,'rgba(0,0,0,1)');g2.addColorStop(.5,'rgba(0,0,0,.85)');g2.addColorStop(1,'rgba(0,0,0,0)');fg.fillStyle=g2;fg.fillRect(sx-r*S,sy-r*S,r*S*2,r*S*2);};
+  hole(P.x,P.y-10,120);const lamps=npcs.filter(n=>n.def.lamp);for(const n of lamps){hole(n.x,n.y-12,48);hole(n.x+DX[n.dir]*36,n.y-10+DY[n.dir]*36,50);}
+  ctx.drawImage(fogCv,0,0);ctx.globalCompositeOperation='lighter';
+  for(const n of lamps){const sx=(n.x+DX[n.dir]*30)*S-camX,sy=(n.y-10+DY[n.dir]*30)*S-camY,g3=ctx.createRadialGradient(sx,sy,0,sx,sy,42*S);g3.addColorStop(0,'rgba(255,236,160,.22)');g3.addColorStop(1,'rgba(255,236,160,0)');ctx.fillStyle=g3;ctx.fillRect(sx-42*S,sy-42*S,84*S,84*S);}
+  ctx.globalCompositeOperation='source-over';}
  const d=M?0:darkness();
  if(d>0){ctx.fillStyle='rgba(18,20,58,'+d+')';ctx.fillRect(0,0,cv.width,cv.height);
   if(G.time>=1110||G.time<420){ctx.globalCompositeOperation='lighter';const lights=[];for(const b of buildings)if(b.win)lights.push(...b.win.map(w=>[w[0],w[1],22]));for(const[x,y]of LAMPS)lights.push([(x+.5)*T,y*T-10,34]);if(X)lights.push([48*T,22*T,60],[57*T,21*T,26],[57*T,28*T,26]);

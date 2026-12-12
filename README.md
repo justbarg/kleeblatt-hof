@@ -17,6 +17,13 @@ Schleime und Fledermäuse wehrst du mit dem Schwert ab, das beim ersten Besuch a
 Alle 5 Ebenen wartet eine Schatztruhe, und der Förderkorb bringt dich später direkt dorthin.
 Aus Erzen lassen sich Qualitäts-Sprinkler, eine Stahl-Spitzhacke und ein Ritterschwert herstellen.
 
+## Figuren
+- **Greta** führt den Laden, **Lina** malt auf dem Dorfplatz, **Bruno** angelt am See.
+- **Friederich**, der Bergmann mit Helm und Taschenlampe, ist oft in der Mine unterwegs. Sein Licht erhellt die Gänge,
+  und er hat immer einen guten Überlebenstipp parat. Beim ersten Treffen schenkt er dir zwei Kräutertees.
+- **Die Königen** sitzt auf ihrem Thron auf dem Dorfplatz. Sie verteilt Komplimente, fragt nach Hausaufgaben und
+  Umsonst-Arbeiten und erinnert daran, lieb und artig zu sein und die Geschwister nicht zu verkloppen.
+
 ## Weihnachts-Design
 Im Pause-Menü (Esc bzw. „Menü“) und auf dem Titelbild lässt sich das Weihnachts-Design an- und ausschalten.
 Dann liegt Schnee, die Bäume tragen Lichterketten, Kugeln und Sterne, die Häuser Kränze und Lichter. Auf dem Dorfplatz stehen ein großer
@@ -33,5 +40,5 @@ sind Elfen und haben eigene Weihnachtssätze. Die Einstellung bleibt auf dem Ger
 | Rucksack & Handwerk | I / Tab | „Tasche“ |
 
 ## Updates
-Nach einer Änderung an `index.html` in `sw.js` die Versionsnummer `kleeblatt-hof-v3` erhöhen,
+Nach einer Änderung an `index.html` in `sw.js` die Versionsnummer `kleeblatt-hof-v4` erhöhen,
 damit installierte Geräte die neue Version laden.
