@@ -52,5 +52,5 @@ Gezählt wird echte Zeit ab „Neues Spiel“ oder „Weiterspielen“, nicht au
 die Meldung erscheint direkt danach.
 
 ## Updates
-Nach einer Änderung an `index.html` in `sw.js` die Versionsnummer `kleeblatt-hof-v11` erhöhen,
+Nach einer Änderung an `index.html` in `sw.js` die Versionsnummer `kleeblatt-hof-v12` erhöhen,
 damit installierte Geräte die neue Version laden.

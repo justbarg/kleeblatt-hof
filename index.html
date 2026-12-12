@@ -70,7 +70,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-
 #tip b{font-size:22px;font-weight:400;color:var(--wood2);display:block}
 @media(max-width:700px){.slot{width:40px;height:40px}.slot img{width:30px;height:30px}#clock{min-width:0;font-size:18px}#clock b{font-size:26px}}
 </style>
-<div id="clock" class="panel"><div id="date"></div><b id="time"></b><span id="wx"></span><div id="gold"></div></div>
+<div id="clock" class="panel"><div id="date"></div><b id="time"></b><span id="wx"></span><div id="gold"></div><div id="evt" style="font-size:18px;color:#8a1a3a;line-height:1.1"></div></div>
 <div id="energy" class="panel"><span>E</span><i id="eb"></i></div>
 <div id="health" class="panel"><span>&#9829;</span><i id="hb"></i></div>
 <div id="bar" class="panel"></div>
@@ -194,6 +194,21 @@ body.xmas .tb{background:#c8302a;border-color:#6a1010}body.xmas #tE{background:#
 @media(max-height:560px){.tbox h1{font-size:46px}.tbox p{margin:2px 0 10px;font-size:20px}.tbox .btn{font-size:20px;min-width:180px}.tbox .col{gap:6px}.tbox small{margin-top:8px}}
 </style>
 <div id="m-ani" class="modal"><div class="box panel" id="anibox" style="width:min(720px,96vw)"></div></div>
+<style>
+.letter{width:min(560px,94vw);background:#fbf3dc;font-size:22px;line-height:1.25}
+.letter .from{font-size:18px;color:#7a5a3a;margin:0}
+.letter .lt{margin:10px 0;white-space:pre-line}
+.letter .att{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.letter .att span{display:inline-flex;align-items:center;gap:4px;background:#efdcae;border-radius:4px;padding:2px 8px;font-size:19px}
+.letter .att img{width:28px;height:28px;image-rendering:pixelated}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:4px 0}
+.cal div{background:#efdcae;border-radius:4px;min-height:44px;padding:2px 4px;font-size:16px;line-height:1.05;position:relative}
+.cal div b{font-weight:400;font-size:18px;color:#5a3a1e}
+.cal .td{outline:3px solid #d4301c}
+.cal .ev{background:#f6d8a8}.cal .bd{background:#f4c8d0}
+.cal small{display:block;font-size:13px;color:#8a1a3a}
+</style>
+<div id="m-letter" class="modal" style="z-index:22"><div class="box panel letter" id="letbox"></div></div>
 <div id="m-slots" class="modal" style="z-index:24"><div class="box panel" id="slotbox" style="width:min(740px,96vw)"></div></div>
 <div id="m-create" class="modal" style="z-index:26"><div class="box panel create" id="crbox"></div></div>
 <div id="m-backup" class="modal" style="z-index:27"><div class="box panel" id="bkbox" style="width:min(640px,96vw)"></div></div>
@@ -684,7 +699,7 @@ function setupWorld(){
 }
 const bAt=(x,y)=>inb(x,y)&&bmap[idx(x,y)]?buildings[bmap[idx(x,y)]-1]:null;
 const snowGone=d=>d.t==='snowman'&&G&&G.snowGone&&G.snowGone[K(d.x,d.y)]===dayId();
-const xdAt=(x,y)=>X&&onFarm()&&xmap.has(K(x,y))&&!farmObjects.has(K(x,y))&&!soil.has(K(x,y))&&!snowGone(xmap.get(K(x,y)).d);
+const xdAt=(x,y)=>(X||xfest())&&onFarm()&&xmap.has(K(x,y))&&!farmObjects.has(K(x,y))&&!soil.has(K(x,y))&&!snowGone(xmap.get(K(x,y)).d);
 const freeGen=(x,y)=>inb(x,y)&&ground[idx(x,y)]===0&&!bmap[idx(x,y)]&&!objects.has(K(x,y))&&!xmap.has(K(x,y))&&!reserved(x,y);
 function genObjects(){
  objects.clear();
@@ -753,7 +768,7 @@ function updNPC(n,dt){
  if(n.talkT>0){n.talkT-=dt;return;}
  const d=n.def,post=d.post&&G.time>=d.post.from&&G.time<d.post.to;
  if(post)n.tgt={x:d.post.x,y:d.post.y};
- else if(!n.tgt){n.wait-=dt;if(n.wait<=0)n.tgt=randTile(d.area);return;}
+ else if(!n.tgt){n.wait-=dt;if(n.wait<=0)n.tgt=randTile(festArea(d)||d.area);return;}
  const tx=(n.tgt.x+.5)*T,ty=(n.tgt.y+1)*T-2,ddx=tx-n.x,ddy=ty-n.y;
  if(Math.abs(ddx)<1.5&&Math.abs(ddy)<1.5){if(post){n.dir=0;}else{n.tgt=null;n.wait=2+Math.random()*4;}return;}
  const sp=28*dt;let mx=0,my=0;
@@ -772,12 +787,13 @@ function npcAt(x,y){const cx=(x+.5)*T,cy=(y+.5)*T;let best=null,bd=15;for(const 
 function lineFor(n){const L=n.def.L,h=hearts(n.def.id);if(X&&XLINES[n.def.id]&&hash(dayId(),n.def.id.length,11)<.6)return XLINES[n.def.id][Math.floor(hash(dayId(),n.def.id.length,12)*3)];if(G.rain&&G.season<3&&hash(dayId(),n.def.id.length,5)<.5)return L.r;
  let pool=[...L.a];if(h>=3)pool=pool.concat(L.b);if(h>=6)pool=pool.concat(L.c);pool.push(L.s[G.season]);return pool[Math.floor(hash(dayId(),n.def.id.length*7)*pool.length)];}
 function faceNPC(n){const dx=P.x-n.x,dy=P.y-n.y;n.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0);n.talkT=4;}
-function talk(n){faceNPC(n);const id=n.def.id;if(n.def.talkLines){if(G.talked[id]!==dayId()){G.talked[id]=dayId();addF(id,20);}say(n.def.n,n.def.talkLines(),n);return;}let line;if(G.talked[id]===dayId())line=n.def.L.again;else{line=lineFor(n);G.talked[id]=dayId();addF(id,20);}say(n.def.n,[line],n);}
+function talk(n){faceNPC(n);const id=n.def.id;for(const h of HK.talk||[])if(h(n))return;if(n.def.talkLines){if(G.talked[id]!==dayId()){G.talked[id]=dayId();addF(id,20);}say(n.def.n,n.def.talkLines(),n);return;}let line;if(G.talked[id]===dayId())line=n.def.L.again;else{line=lineFor(n);G.talked[id]=dayId();addF(id,20);}say(n.def.n,[line],n);}
 function gift(){const t=target(),n=npcAt(t.x,t.y);if(!n){toast('Stell dich vor eine Person, um ihr etwas zu schenken.');return;}
  const s=P.inv[P.sel];if(!s||ITEMS[s.id].tool){toast('Wähle in der Werkzeugleiste etwas zum Verschenken.');return;}
  faceNPC(n);const d=n.def;if(G.gifted[d.id]===dayId()){say(d.n,['Du hast mir heute schon etwas geschenkt. Das reicht völlig!'],n);return;}
  const id=s.id;let k='gn',v=20;if(d.love.includes(id)){k='gl';v=80;}else if(d.hate(id)){k='gh';v=-30;}else if(d.like(id)){k='gk';v=45;}
- takeAt(P.sel,1);G.gifted[d.id]=dayId();addF(d.id,v);sfx(v>0?'coin':'bad');say(d.n,[d.L[k]],n);toast('Freundschaft mit '+(d.dat||d.n)+(v>0?' +':' ')+v);}
+ const bd=isBday(d.id);if(bd&&v>0)v*=2;
+ takeAt(P.sel,1);G.gifted[d.id]=dayId();addF(d.id,v);sfx(v>0?'coin':'bad');say(d.n,[(bd&&v>0?'Du hast an meinen Geburtstag gedacht! ':'')+d.L[k]],n);HK.run('gift',d.id,id,k);toast('Freundschaft mit '+(d.dat||d.n)+(v>0?' +':' ')+v);}
 
 /* ---------- Aktionen ---------- */
 const ptile=()=>({x:Math.floor(P.x/T),y:Math.floor((P.y-3)/T)});
@@ -838,7 +854,7 @@ function useTool(tt){
    if(gt!==2){toast('Halte den Kescher ins Wasser.');break;}
    {used=true;sfx('water');burst(x,y,'#9ad0ff',8);const id=fishFor('net',waterKind(x));
     if(!id)toast('Im Winter verstecken sich die kleinen Fische im tiefen Wasser.');
-    else if(Math.random()<.45){if(canAdd(id)){add(id,1);sfx('coin');}else toast('Rucksack voll!');}
+    else if(Math.random()<.45){if(canAdd(id)){add(id,1);sfx('coin');HK.run('fish',id,x);}else toast('Rucksack voll!');}
     else toast(pick(['Nur Wasser und ein paar Blätter im Kescher.','Knapp daneben! Der Fisch war schneller.','Ein Wasserläufer flitzt davon. Nochmal!','Etwas Schlamm, sonst nichts. Versuch es weiter!']));}
    break;
   case 'rod':
@@ -978,13 +994,13 @@ function newZone(){FI.z=.05+Math.random()*(.9-FI.zw);}
 function fishPress(){if(!FI)return;
  if(FI.st==='wait'){toast('Zu früh gezogen! Nichts gefangen.');endFish();return;}
  if(FI.st==='bite'){const f=fishFor('rod',waterKind(FI.x))||'rotauge';
-  const d=ITEMS[f].dif;Object.assign(FI,{st:'reel',fish:f,nd:0,dir:1,spd:.85+d*.32,zw:.26-d*.035,hits:0,miss:0});newZone();return;}
- if(FI.st==='reel'){if(FI.nd>=FI.z&&FI.nd<=FI.z+FI.zw){FI.hits++;sfx('pick');if(FI.hits>=3){if(canAdd(FI.fish)){add(FI.fish,1);toast('Gefangen: '+ITEMS[FI.fish].n+'!');sfx('coin');}else toast('Rucksack voll! Du lässt den Fisch frei.');endFish();}else newZone();}
+  const d=ITEMS[f].dif;Object.assign(FI,{st:'reel',fish:f,nd:0,dir:1,spd:(.85+d*.32)*(G.upg.rod2?.8:1),zw:(.26-d*.035)*(G.upg.rod2?1.35:1),hits:0,miss:0});newZone();return;}
+ if(FI.st==='reel'){if(FI.nd>=FI.z&&FI.nd<=FI.z+FI.zw){FI.hits++;sfx('pick');if(FI.hits>=3){if(canAdd(FI.fish)){add(FI.fish,1);HK.run('fish',FI.fish,FI.x);toast('Gefangen: '+ITEMS[FI.fish].n+'!');sfx('coin');}else toast('Rucksack voll! Du lässt den Fisch frei.');endFish();}else newZone();}
   else{FI.miss++;sfx('bad');if(FI.miss>=3){toast('Die Schnur ist gerissen …');endFish();}}}}
 
 /* ---------- Zeit & Tage ---------- */
 let tickAcc=0;
-function updTime(dt){tickAcc+=dt;while(tickAcc>=7){tickAcc-=7;G.time+=10;if(G.time===1440)toast('Mitternacht. Du solltest schlafen gehen.');if(G.time===1500)toast('Du bist sehr müde …');if(G.time>=1560){sleep(true);break;}}}
+function updTime(dt){tickAcc+=dt;while(tickAcc>=7){tickAcc-=7;G.time+=10;HK.run('tick',G.time);if(G.time===1440)toast('Mitternacht. Du solltest schlafen gehen.');if(G.time===1500)toast('Du bist sehr müde …');if(G.time>=1560){sleep(true);break;}}}
 function sleep(out){
  if(state!=='play')return;state='night';FI=null;P.busy=false;$('fade').classList.add('on');
  setTimeout(()=>{leaveMine(true);const res=endDay(out);showSummary(res);},650);
@@ -1084,11 +1100,13 @@ function renderInv(){
   return '<div class="rec"><img alt="" src="'+icon(U?U.ic:r.id).url+'"><b style="font-weight:400;min-width:150px">'+(U?U.n+'<small style="display:block;font-size:16px;color:#7a5a3a">'+U.d+'</small>':ITEMS[r.id].n)+(r.out>1?' ×'+r.out:'')+'</b><span class="need">'+Object.entries(r.need).map(([id,n])=>'<span class="'+(count(id)>=n?'':'no')+'" data-id="'+id+'"><img alt="" src="'+icon(id).url+'">'+count(id)+'/'+n+'</span>').join('')+'</span><button class="btn" data-craft="'+r.id+'"'+(ok?'':' disabled')+'>Herstellen</button></div>';}).join('');
  {const ff=G.fishFound||{};h+='<h3>Fischbuch ('+Object.keys(ff).length+' von '+FISHES.length+')</h3><div class="gems">'+FISHES.map(id=>ff[id]?'<button class="gs" data-gem="'+id+'" data-id="'+id+'" aria-label="'+FISHDATA[id].n+'"><img alt="" src="'+icon(id).url+'"></button>':'<span class="gs un" title="Noch nicht gefangen"><img alt="" src="'+silIcon(id).url+'"></span>').join('')+'</div><p class="hint" style="margin:4px 0">Angel, Kescher und Reuse fangen verschiedene Tiere. Probiere Teich und See, Tag und Nacht, Sonne und Regen aus!</p>';}
  {const gf=G.gemsFound||{};h+='<h3>Edelstein-Sammlung ('+Object.keys(gf).length+' von '+GEMS.length+')</h3><div class="gems">'+GEMS.map(id=>gf[id]?'<button class="gs" data-gem="'+id+'" data-id="'+id+'" aria-label="'+GEMDATA[id].n+'"><img alt="" src="'+icon(id).url+'"></button>':'<span class="gs un" title="Noch nicht gefunden"><img alt="" src="'+silIcon(id).url+'"></span>').join('')+'</div><p class="hint" style="margin:4px 0">Antippen zeigt die Beschreibung. Je tiefer du in der Mine bist, desto seltenere Steine findest du.</p>';}
+ h+=calendarHTML();
  h+='<h3>Freundschaften</h3>'+NPCDEF.map(d=>{const hh=hearts(d.id);return '<div class="rec"><b style="font-weight:400;min-width:150px">'+d.n+'</b><span class="hearts">'+'♥'.repeat(hh)+'<span style="color:#c9a46a">'+'♥'.repeat(10-hh)+'</span></span></div>';}).join('');
  h+='<div class="row end"><button class="btn" data-close>Schließen (I)</button></div>';
  $('invbox').innerHTML=h;}
 const gemQ=[];
-function queueGem(id){gemQ.push(id);if(!$('m-gem').classList.contains('on'))nextGem();}
+function queueGem(id){gemQ.push(id);tryGem();}
+function tryGem(){if(!gemQ.length||state!=='play'||modalOn()||DQ)return;nextGem();}
 function nextGem(){const id=gemQ.shift();if(!id)return;renderGem(id,true);openM('m-gem');sfx('bell');}
 function renderGem(id,isNew){if(FISHDATA[id]){renderFish(id,isNew);return;}const D=GEMDATA[id];
  $('gembox').innerHTML='<div class="gemhead"><div class="gi" style="background:radial-gradient(circle,'+D.col+'66 0%,'+D.col+'22 45%,transparent 70%)"><img alt="" src="'+icon(id).url+'"></div><div>'+(isNew?'<p class="new">Neuer Edelstein entdeckt!</p>':'')+'<h2 style="margin:0">'+D.n+'</h2>'
@@ -1264,6 +1282,9 @@ function drawObj(o,x,y,dt){const xm=X&&onFarm(),X0=x*T,Y=y*T,s=xm?3:G.season;{co
  case 'ladder':case 'up':ctx.drawImage(spr('lad'+o.t,()=>ladderSprite(o.t==='up')),X,Y);break;
  case 'chest':ctx.drawImage(spr('chest'+(o.open?1:0),()=>chestSprite(o.open)),X,Y);break;
  case 'furn':if(!o.part)drawFurn(o,x,y);break;
+ case 'mail':ctx.drawImage(spr('mail'+(unread().length?1:0),()=>mailSprite(unread().length>0)),X,Y-8);break;
+ case 'board':ctx.drawImage(spr('board',boardSprite),X-8,Y-16);break;
+ case 'osterei':ctx.drawImage(spr('egg'+o.c,()=>eggSprite(EGGC[o.c])),X,Y+1);break;
  }}}
 function drawDeco(d){const X=d.x*T,Y=d.y*T;switch(d.t){
  case 'xtree':ctx.drawImage(spr('bigtree',bigTreeSprite),X-8,Y+T-64);{const t=performance.now()/400;for(let i=0;i<14;i++)if(hash(i,Math.floor(t+i*.37),4)<.5)R(ctx,'rgba(255,255,220,.9)',X-8+6+Math.floor(hash(i,3,5)*36),Y+T-64+10+Math.floor(hash(i,4,5)*40),1,1);}break;
@@ -1304,7 +1325,7 @@ function render(dt){
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=K(x,y),o=objects.get(k);if(o)list.push([o.t==='furn'&&FURN[o.id]&&(FURN[o.id].flat||FURN[o.id].wall)?(FURN[o.id].flat?y*T-40:y*T-8):(y+1)*T-(o.t==='forage'?8:0),0,o,x,y]);
   const c=onFarm()?crops.get(k):null;if(c)list.push([(y+1)*T-4,1,c,x,y]);}
  if(M)for(const m of M.mons)list.push([m.y,5,m]);
- if(X&&onFarm())for(const d of XDECO)if(xdAt(d.x,d.y)&&d.x*T<cx+vw+3*T&&(d.x+d.w)*T>cx-T&&d.y*T>cy-T&&(d.y-4)*T<cy+vh)list.push([(d.y+1)*T-1,6,d]);
+ if((X||xfest())&&onFarm())for(const d of XDECO)if(xdAt(d.x,d.y)&&d.x*T<cx+vw+3*T&&(d.x+d.w)*T>cx-T&&d.y*T>cy-T&&(d.y-4)*T<cy+vh)list.push([(d.y+1)*T-1,6,d]);
  for(const b of buildings)if(b.k!=='gh'&&(b.x+b.w)*T>cx-T&&b.x*T<cx+vw+T&&(b.y+b.h)*T>cy-T&&(b.y-1)*T<cy+vh+T)list.push([(b.y+b.h)*T,2,b]);
  for(const n of npcs)if(n.vis)list.push([n.y,3,n]);
  if(state!=='title')list.push([P.y,4]);
@@ -1332,13 +1353,13 @@ function render(dt){
  if(M){if(!fogCv||fogCv.width!==cv.width||fogCv.height!==cv.height){fogCv=document.createElement('canvas');fogCv.width=cv.width;fogCv.height=cv.height;}
   const fg=fogCv.getContext('2d');fg.globalCompositeOperation='source-over';fg.clearRect(0,0,fogCv.width,fogCv.height);fg.fillStyle='rgba(8,6,10,.84)';fg.fillRect(0,0,fogCv.width,fogCv.height);fg.globalCompositeOperation='destination-out';
   const hole=(wx,wy,r)=>{const sx=wx*S-camX,sy=wy*S-camY,g2=fg.createRadialGradient(sx,sy,0,sx,sy,r*S);g2.addColorStop(0,'rgba(0,0,0,1)');g2.addColorStop(.5,'rgba(0,0,0,.85)');g2.addColorStop(1,'rgba(0,0,0,0)');fg.fillStyle=g2;fg.fillRect(sx-r*S,sy-r*S,r*S*2,r*S*2);};
-  hole(P.x,P.y-10,120);const lamps=npcs.filter(n=>n.def.lamp);for(const n of lamps){hole(n.x,n.y-12,48);hole(n.x+DX[n.dir]*36,n.y-10+DY[n.dir]*36,50);}
+  hole(P.x,P.y-10,G.upg.lamp?170:120);const lamps=npcs.filter(n=>n.def.lamp);for(const n of lamps){hole(n.x,n.y-12,48);hole(n.x+DX[n.dir]*36,n.y-10+DY[n.dir]*36,50);}
   ctx.drawImage(fogCv,0,0);ctx.globalCompositeOperation='lighter';
   for(const n of lamps){const sx=(n.x+DX[n.dir]*30)*S-camX,sy=(n.y-10+DY[n.dir]*30)*S-camY,g3=ctx.createRadialGradient(sx,sy,0,sx,sy,42*S);g3.addColorStop(0,'rgba(255,236,160,.22)');g3.addColorStop(1,'rgba(255,236,160,0)');ctx.fillStyle=g3;ctx.fillRect(sx-42*S,sy-42*S,84*S,84*S);}
   ctx.globalCompositeOperation='source-over';}
  const d=M?0:scene==='house'?houseDark():darkness();
  if(d>0){ctx.fillStyle='rgba(18,20,58,'+d+')';ctx.fillRect(0,0,cv.width,cv.height);
-  if(G.time>=1110||G.time<420){ctx.globalCompositeOperation='lighter';const lights=[];for(const b of buildings)if(b.win)lights.push(...b.win.map(w=>[w[0],w[1],22]));if(onFarm())for(const[x,y]of LAMPS)lights.push([(x+.5)*T,y*T-10,34]);for(const h of HK.lights||[])h(lights);if(X&&onFarm())lights.push([48*T,22*T,60],[57*T,21*T,26],[57*T,28*T,26]);
+  if(G.time>=1110||G.time<420){ctx.globalCompositeOperation='lighter';const lights=[];for(const b of buildings)if(b.win)lights.push(...b.win.map(w=>[w[0],w[1],22]));if(onFarm())for(const[x,y]of LAMPS)lights.push([(x+.5)*T,y*T-10,34]);for(const h of HK.lights||[])h(lights);if((X||xfest())&&onFarm())lights.push([48*T,22*T,60],[57*T,21*T,26],[57*T,28*T,26]);
    for(const[lx,ly,r]of lights){const sx=lx*S-camX,sy=ly*S-camY;if(sx<-200||sy<-200||sx>cv.width+200||sy>cv.height+200)continue;const gr=ctx.createRadialGradient(sx,sy,0,sx,sy,r*S);gr.addColorStop(0,'rgba(255,200,110,'+(d*.9)+')');gr.addColorStop(1,'rgba(255,200,110,0)');ctx.fillStyle=gr;ctx.fillRect(sx-r*S,sy-r*S,r*S*2,r*S*2);}
    ctx.globalCompositeOperation='source-over';}}
   if(onFarm()&&((G.rain&&state!=='title')||X)){const snow=G.season===3||X;if(drops.length&&drops[0].snow!==snow)drops=[];while(drops.length<(snow?120:180))drops.push({snow,x:Math.random()*cv.width,y:Math.random()*cv.height,v:snow?40+Math.random()*40:500+Math.random()*300});
@@ -1361,7 +1382,7 @@ function tickPlayTime(real){if(document.hidden)return;if(state==='title'||state=
  if(SET.limit>0&&!lockOn&&playMs>=(SET.limit+limitExtra)*60000){showLock();return;}
  for(const m of remindList())if(playMs>=m*60000&&!ptShown[m]){ptShown[m]=1;ptPend=m;}
  if(ptPend&&state==='play'&&!modalOn()&&!DQ){const m=ptPend;ptPend=0;FI=null;P.busy=false;$('pt-min').textContent=m;$('pt-txt').textContent='Du hast schon '+m+' Minuten gespielt.';openM('m-time');sfx('bell');setTimeout(()=>$('b-ptok').focus(),50);}}
-function loop(now){const real=Math.min(1,Math.max(0,(now-last)/1000)),dt=Math.min(.05,real);last=now;try{tickPlayTime(real);}catch(e){}try{if(state==='play'&&!modalOn())update(dt);render(dt);}catch(err){console.error(err);}requestAnimationFrame(loop);}
+function loop(now){const real=Math.min(1,Math.max(0,(now-last)/1000)),dt=Math.min(.05,real);last=now;try{tickPlayTime(real);tryGem();}catch(e){}try{if(state==='play'&&!modalOn())update(dt);render(dt);}catch(err){console.error(err);}requestAnimationFrame(loop);}
 
 /* ---------- Hooks ---------- */
 const HK={};HK.on=(n,f)=>(HK[n]=HK[n]||[]).push(f);HK.run=(n,...a)=>{for(const f of HK[n]||[])f(...a);};HK.draw={};
@@ -1543,7 +1564,7 @@ const PEN={coop:{x0:16,y0:7,x1:22,y1:9,tx:16,ty:7},barn:{x0:28,y0:7,x1:35,y1:9,t
 const ghWall=(x,y)=>x>=GH.x0&&x<=GH.x1&&y>=GH.y0&&y<=GH.y1&&(x===GH.x0||x===GH.x1||y===GH.y0||(y===GH.y1&&x!==GH.dx&&x!==GH.dx+1));
 const inGH=(x,y)=>onFarm()&&G&&G.built&&G.built.gh&&x>GH.x0&&x<GH.x1&&y>GH.y0&&y<GH.y1;
 const inPen=(k,x,y)=>{const p=PEN[k];return x>=p.x0&&x<=p.x1&&y>=p.y0&&y<=p.y1;};
-function reserved(x,y){if(!G||!G.built||!onFarm())return false;const B=G.built;if(B.gh&&x>=GH.x0&&x<=GH.x1&&y>=GH.y0&&y<=GH.y1)return true;if(B.coop&&inPen('coop',x,y))return true;if(B.barn&&inPen('barn',x,y))return true;return false;}
+function reserved(x,y){if(!G||!onFarm())return false;if(isSpot(x,y))return true;if(!G.built)return false;const B=G.built;if(B.gh&&x>=GH.x0&&x<=GH.x1&&y>=GH.y0&&y<=GH.y1)return true;if(B.coop&&inPen('coop',x,y))return true;if(B.barn&&inPen('barn',x,y))return true;return false;}
 function setupBuildings(){const list=[...BLD];if(G&&G.built){if(G.built.coop)list.push(COOPB);if(G.built.barn)list.push(BARNB);if(G.built.gh)list.push(GHB);}
  buildings=list.map(b=>({...b,door:b.nodoor?null:{x:b.x+Math.floor(b.w/2),y:b.y+b.h-1}}));farmBmap.fill(0);
  buildings.forEach((b,i)=>{for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++){if(b.k==='gh'&&!ghWall(x,y))continue;farmBmap[y*64+x]=i+1;}});}
@@ -1771,7 +1792,143 @@ const XICON={
  fischsuppe:g=>{O(g,'#7a4a2a',8,11,6,3.5);O(g,'#d8c8a0',8,9,5,1.6);R(g,'#9aa8b0',6,8,3,1);R(g,'#4caf3a',10,9,1,1);R(g,'#fff',7,3,1,3);}};
 for(const[who,ids]of[['greta',['kuchen','kaese']],['lina',['pfannkuchen']],['bruno',['fischsuppe']],['friederich',['kaese','kuerbissuppe']],['koenigen',['kuchen','goldei']]]){const d=NPCDEF.find(z=>z.id===who);if(d)d.love.push(...ids);}
 
-window.KH={get HOUSE(){return HOUSE},enterHouse,openAnimals,doBuild,BUILDS,get anis(){return anis},setupBuildings,get pet(){return pet},openCreator,renderSlots,parentGate,get SET(){return SET},setPlayMin:m=>{playMs=m*60000-500;},get G(){return G},P,crops,soil,get objects(){return objects},get M(){return M},enterMine,leaveMine,hurt,get npcs(){return npcs},endDay,showSummary,openShop,castRod,fishPress,get FI(){return FI},interact,useTool,talk};
+
+/* ---------- Etappe 3: Briefe, Geburtstage, Aufträge, Feste ---------- */
+const BDAY={greta:[0,9],lina:[1,14],bruno:[2,21],friederich:[3,6],koenigen:[0,25]};
+const isBday=id=>BDAY[id]&&BDAY[id][0]===G.season&&BDAY[id][1]===G.day;
+const FEST=[{id:'ostern',s:0,d:13,n:'Ostereiersuche',host:'koenigen'},{id:'angeln',s:1,d:11,n:'Wettangeln am See',host:'bruno'},{id:'kuerbis',s:2,d:16,n:'Kürbisfest',host:'lina'},{id:'weihnacht',s:3,d:25,n:'Weihnachtsfest',host:'greta'}];
+const festToday=()=>FEST.find(f=>f.s===G.season&&f.d===G.day);
+const npcName=id=>{const d=NPCDEF.find(z=>z.id===id);return d?d.n:id;};
+function festArea(d){const f=festToday();if(!f||G.time<540||G.time>=1080)return null;if(f.id==='weihnacht'||f.id==='kuerbis')return[44,20,59,29];if(f.id==='angeln'&&d.id!=='friederich')return[46,33,61,37];return null;}
+function evtText(){if(!G)return'';const f=festToday(),b=Object.keys(BDAY).filter(isBday).map(npcName);let t=f?'Heute: '+f.n:'';if(b.length)t+=(t?' · ':'')+b.join(', ')+' hat Geburtstag!';return t;}
+function updEvt(){const e=$('evt');if(e)e.textContent=evtText();}
+
+/* Briefe */
+const DEBRIS=['tree','pine','rock','weed','branch','forage','stump','snowman','osterei','boulder','log'];
+function fixedSpot(t,cands){for(const[k,o]of farmObjects)if(o.t===t)farmObjects.delete(k);
+ for(const[x,y]of cands){const k=K(x,y),o=farmObjects.get(k);if(soil.has(k)||bmap[idx(x,y)]||ground[idx(x,y)]===2)continue;if(o&&!DEBRIS.includes(o.t))continue;farmObjects.set(k,{t});return{x,y};}
+ return null;}
+const isSpot=(x,y)=>G&&((G.mailPos&&G.mailPos.x===x&&G.mailPos.y===y)||(G.boardPos&&G.boardPos.x===x&&G.boardPos.y===y));
+function mailInit(){G.mail=G.mail||[];G.sent=G.sent||{};G.mailPos=fixedSpot('mail',[[7,8],[6,8],[7,9],[6,9],[5,8],[14,8],[15,8]]);}
+const unread=()=>(G.mail||[]).filter(m=>!m.read);
+function sendMail(from,text,items,key){if(key){if(G.sent[key])return;G.sent[key]=1;}G.mail.push({from,text,items:items||[],read:false});}
+const REWARD={
+ greta:{3:['Liebe Nachbarschaft!\nDu bist eine meiner treuesten Kundschaften. Hier ein kleines Dankeschön für deinen Hof. Lass es dir schmecken!',[['potato_s',10],['brot',3]]],
+  6:['Hallo!\nIch habe beim Aufräumen im Lager drei Sprinkler gefunden. Bei mir verstauben sie nur, auf deinem Hof sind sie besser aufgehoben.',[['sprinkler',3]]],
+  10:['Mein lieber Schatz!\nSeit du hier bist, ist unser Dorf so viel fröhlicher. Ich möchte dir etwas Besonderes schenken. Komm bald wieder vorbei!',[['qsprinkler',2],['gold',1000]]]},
+ lina:{3:['Hallo!\nIch habe deinen Hof gemalt. Häng das Bild doch in deinem Haus auf, dann denkst du an mich.',[['linabild',1]]],
+  6:['Hey!\nDu interessierst dich so sehr für meine Bilder. Hier ist eine Staffelei, vielleicht malst du ja selbst einmal!',[['staffelei',1]]],
+  10:['Liebe Freundschaft!\nMit dir ist jeder Tag ein bisschen bunter. Diese Amethyste haben genau die Farbe, die ich nie mischen kann. Sie gehören dir.',[['amethyst',2],['bild_berg',1]]]},
+ bruno:{3:['Hmpf.\nHab zu viel Fischsuppe gekocht. Iss du sie. Sag Greta nichts.',[['fischsuppe',2]]],
+  6:['Hör mal.\nDiese goldene Angel hat mir 40 Jahre lang Glück gebracht. Jetzt bist du dran. Damit beißen die Fische leichter an. Pass gut auf sie auf.\n(Das Angeln ist ab jetzt leichter.)',[['upg','rod2']]],
+  10:['Mein Freund.\nDu bist der beste Angelkumpel, den ich je hatte. Das Aquarium stand ewig in meiner Hütte. In deinem Haus haben die Fische es schöner.',[['aquarium',1]]]},
+ friederich:{3:['Glück auf!\nEin guter Bergmann teilt seinen Vorrat. Drei Kräutertees für deine nächste Tour in den Stollen.',[['tee',3]]],
+  5:['Glück auf, Kumpel!\nIch habe eine zweite Stirnlampe. Ab jetzt siehst du in der Mine viel weiter. Licht ist Leben, vergiss das nie!\n(In der Mine ist es ab jetzt heller.)',[['upg','lamp']]],
+  10:['Glück auf!\nDiesen Diamanten habe ich vor vielen Jahren ganz tief unten gefunden. Er soll dir so viel Glück bringen wie mir.',[['diamant',1]]]},
+ koenigen:{3:['Hochverehrte Bauersfrau oder hochverehrter Bauersmann!\nDu bist so lieb und artig, dass ich dir hiermit erlaube, eine Krone zu tragen! (Am Kleiderschrank kannst du sie aufsetzen.)\nUnd denk dran: Hausaufgaben zuerst!',[['unlock','krone']]],
+  6:['Liebes Hofkind!\nDamit du dich zu Hause wie eine Königen fühlst, schenke ich dir einen kleinen Thron. Verkloppe auch weiterhin deine Geschwister nicht!',[['thron',1]]],
+  10:['Feierliche Urkunde!\nHiermit verleiht die Königen dir den Königlichen Orden der Freundlichkeit. Du bist eine Zierde unseres Königreichs!',[['unlock','orden'],['gold',2000]]]}};
+function checkHeartMail(){for(const id in REWARD)for(const n in REWARD[id])if(hearts(id)>=+n&&!G.sent['h_'+id+'_'+n]){const[t,it]=REWARD[id][n];sendMail(npcName(id),t,it,'h_'+id+'_'+n);}}
+function openLetter(){const m=unread()[0];if(!m){toast('Keine neuen Briefe.');return;}
+ const left=[];for(const[id,n]of m.items){if(id==='gold'){P.gold+=n;continue;}if(id==='upg'){G.upg[n]=1;continue;}if(id==='unlock'){G.unlock[n]=1;continue;}if(canAdd(id))add(id,n,true);else left.push([id,n]);}
+ const shown=m.items;m.items=left;if(!left.length)m.read=true;refreshBar();sfx('pick');
+ $('letbox').innerHTML='<p class="from">Brief von '+esc(m.from)+'</p><div class="lt">'+esc(m.text)+'</div>'+(shown.length?'<div class="att">'+shown.map(([id,n])=>id==='gold'?'<span>+'+n+' g</span>':id==='upg'?'<span>'+(n==='rod2'?'Goldene Angel':'Stirnlampe')+'</span>':id==='unlock'?'<span>'+(n==='krone'?'Krone freigeschaltet':'Königlicher Orden')+'</span>':'<span><img alt="" src="'+icon(id).url+'">'+n+'× '+ITEMS[id].n+'</span>').join('')+'</div>':'')+(left.length?'<p class="hint">Dein Rucksack ist voll. Der Rest bleibt im Briefkasten.</p>':'')+'<div class="row end">'+(unread().length>(m.read?0:1)?'<button class="btn" id="lt-next">Nächster Brief</button>':'')+'<button class="btn" data-close>Schließen</button></div>';
+ openM('m-letter');HK.run('letter');}
+$('letbox').addEventListener('click',e=>{if(e.target.id==='lt-next')openLetter();});
+function mailSprite(on){return mk(16,24,g=>{R(g,'#6b4423',7,10,2,14);R(g,'#4e2f17',5,22,6,2);R(g,'#3a6ab0',2,3,12,9);R(g,'#4a7ac8',2,3,12,2);R(g,'#2a4a80',2,10,12,2);R(g,'#1a2a50',4,6,8,3);
+ if(on){R(g,'#e03030',13,0,2,7);R(g,'#e03030',14,0,2,3);}else{R(g,'#e03030',13,8,6,2);}});}
+
+/* Aufträge am Schwarzen Brett */
+const QTXT={greta:['Ich brauche ITEM für meinen Laden. Die Leute fragen ständig danach!'],lina:['Für mein nächstes Bild brauche ich ITEM als Vorlage.'],bruno:['Hmpf. Ich brauche ITEM. Frag nicht, wofür.'],friederich:['Glück auf! Für meine Vorräte brauche ich ITEM.'],koenigen:['Das Königreich benötigt dringend ITEM! Königlicher Auftrag!']};
+function questPool(){const a=[];for(const k in CROPS)if(CROPS[k].s.includes(G.season))a.push([k,2,5]);for(const f of FSEAS[G.season])a.push([f,2,4]);
+ for(const id of FISHES){const D=FISHDATA[id];if(D.m==='rod'&&D.w>=5&&D.s.includes(G.season))a.push([id,1,3]);}
+ a.push(['kohle',3,8],['kupfer',3,8],['stone',10,25],['wood',10,30],['quarz',1,2]);if((G.mineMax||0)>=10)a.push(['eisen',3,6]);
+ if((G.animals||[]).some(z=>z.k==='huhn'))a.push(['ei',2,5]);if((G.animals||[]).some(z=>z.k==='kuh'))a.push(['milch',1,3]);return a;}
+function newQuest(){const pool=questPool(),[id,a,b]=pick(pool),n=rnd(a,b),from=pick(['greta','lina','bruno','friederich','koenigen']);
+ G.quest={from,id,n,reward:Math.max(50,Math.ceil(ITEMS[id].p*n*1.6/10)*10),left:3,done:false,text:pick(QTXT[from])};}
+function boardSprite(){return mk(32,32,g=>{R(g,'#6b4423',3,10,3,22);R(g,'#6b4423',26,10,3,22);R(g,'#8a5a2a',1,2,30,20);R(g,'#a8743a',2,3,28,18);R(g,'#5a3a1e',1,2,30,2);
+ R(g,'#f6f0e0',5,6,9,10);R(g,'#f6f0e0',17,5,10,8);R(g,'#e8d8b0',18,14,8,5);R(g,'#c84a4a',9,5,2,2);R(g,'#3a6ab0',21,4,2,2);for(let i=0;i<3;i++){R(g,'#8a8a8a',6,8+i*3,7,1);R(g,'#8a8a8a',18,7+i*2,8,1);}});}
+function openBoard(){const q=G.quest;let h='<h2>Schwarzes Brett</h2>';
+ if(!q)h+='<p>Heute gibt es keinen Auftrag. Schau morgen wieder vorbei!</p>';
+ else if(q.done)h+='<p>Den heutigen Auftrag hast du schon erledigt. Toll! Morgen hängt ein neuer Zettel am Brett.</p>';
+ else{const have=count(q.id);h+='<div class="rec"><img alt="" src="'+icon(q.id).url+'"><span style="flex:1"><b style="font-weight:400;color:#8a1a3a">'+npcName(q.from)+':</b> »'+esc(q.text.replace('ITEM',q.n+'× '+ITEMS[q.id].n))+'«<small style="display:block;font-size:16px;color:#7a5a3a">Belohnung: '+q.reward+' g und Freundschaft · noch '+q.left+(q.left===1?' Tag':' Tage')+'</small></span><button class="btn" id="q-give"'+(have>=q.n?'':' disabled')+'>Abgeben ('+Math.min(have,q.n)+'/'+q.n+')</button></div>';}
+ h+='<p class="hint">Erledigte Aufträge: '+(G.questsDone||0)+'</p><div class="row end"><button class="btn" data-close>Schließen</button></div>';$('anibox').innerHTML=h;aniKind='board';openM('m-ani');}
+$('anibox').addEventListener('click',e=>{if(e.target.id!=='q-give')return;const q=G.quest;if(!q||q.done||count(q.id)<q.n)return;take(q.id,q.n);P.gold+=q.reward;addF(q.from,40);q.done=true;G.questsDone=(G.questsDone||0)+1;sfx('coin');toast('Auftrag erledigt! +'+q.reward+' g');HK.run('quest');openBoard();});
+
+/* Feste */
+function eggSprite(c){return mk(16,16,g=>{O(g,shade(c,-40),8,10,3.6,4.6);O(g,c,8,9.5,3.3,4.3);R(g,'#ffffff',5,9,7,1);R(g,shade(c,50),5,11,7,1);R(g,'#fff',6,7,1,2);});}
+const EGGC=['#e84a6a','#4ab0e0','#f6d02a','#6ac84a','#a060e0'];
+function spawnEggs(){let n=0,tries=0;while(n<20&&tries<2000){tries++;const x=rnd(3,60),y=rnd(3,44);if(!freeGen(x,y)||soil.has(K(x,y)))continue;farmObjects.set(K(x,y),{t:'osterei',walk:1,c:n%5});n++;}G.fest={id:'ostern',eggs:0};}
+function festMorning(){for(const[k,o]of farmObjects)if(o.t==='osterei')farmObjects.delete(k);const f=festToday();
+ if(f){G.fest={id:f.id,eggs:0,fish:0,gifts:{},carved:false};if(f.id==='ostern')spawnEggs();setTimeout(()=>{if(state==='play')toast('Heute ist '+f.n+'!');},2200);}
+ else G.fest=null;
+ const t=FEST.find(z=>z.s===G.season&&z.d===G.day+1);if(t){const T2={ostern:'Liebes Hofkind!\nMorgen ist die große Ostereiersuche! Ich habe 20 bunte Eier auf deinem Hof und im Dorf versteckt. Wer alle findet, bekommt eine königliche Überraschung!',
+  angeln:'Hmpf. Hallo.\nMorgen ist Wettangeln am See, von 9 bis 17 Uhr. Wer die meisten Fische fängt, gewinnt den Angel-Pokal. Komm pünktlich.',
+  kuerbis:'Hallo!\nMorgen ist Kürbisfest auf dem Dorfplatz! Bring einen Kürbis mit, dann schnitzen wir zusammen eine Laterne.',
+  weihnacht:'Hallo du Liebes!\nMorgen ist Weihnachtsfest auf dem Dorfplatz. Alle sind da und haben ein Geschenk für dich. Komm vorbei!'}[t.id];sendMail(npcName(t.host),T2,[],'f_'+t.id+'_'+G.year);}}
+function angelEnd(){const f=G.fest;if(!f||f.id!=='angeln'||f.over)return;f.over=true;{const c=f.fish||0;const pr=c>=8?['Erster Platz! Unglaublich, '+c+' Fische!',[['angelpokal',1],['gold',800]]]:c>=5?['Zweiter Platz mit '+c+' Fischen. Nicht schlecht.',[['gold',400],['fischsuppe',2]]]:c>=2?['Dritter Platz mit '+c+' Fischen. Weiter üben!',[['gold',200]]]:['Mitmachen ist alles. Nächstes Jahr fängst du mehr.',[['gold',50]]];
+ sendMail('Bruno','Wettangeln-Urkunde\n'+pr[0],pr[1]);if(state==='play')toast('Das Wettangeln ist vorbei! Deine Urkunde liegt im Briefkasten.');}}
+HK.on('tick',t=>{if(t===1020)angelEnd();});
+HK.on('fish',(id,x)=>{const f=G.fest;if(f&&f.id==='angeln'&&!f.over&&G.time>=540&&G.time<1020&&x>=38){f.fish=(f.fish||0)+1;toast('Wettangeln: '+f.fish+(f.fish===1?' Fisch':' Fische'));}});
+HK.on('talk',n=>{const f=G.fest,id=n.def.id;if(!f)return false;
+ if(f.id==='kuerbis'&&id==='lina'){const s=P.inv[P.sel];if(f.carved){say('Lina',['Deine Laterne ist wunderschön geworden!'],n);return true;}
+  if(!s||s.id!=='pumpkin'){say('Lina',['Heute ist Kürbisfest! Nimm einen Kürbis in die Hand und sprich mich an, dann schnitzen wir zusammen eine Laterne.'],n);return true;}
+  $('anibox').innerHTML='<h2>Kürbis schnitzen</h2><p>Welches Gesicht soll deine Laterne bekommen?</p><div class="row" style="justify-content:center"><button class="btn" data-face="fröhlich">Fröhlich</button><button class="btn" data-face="gruselig">Gruselig</button><button class="btn" data-face="lustig">Lustig</button></div>';aniKind='carve';openM('m-ani');return true;}
+ if(f.id==='weihnacht'&&G.time>=540&&G.time<1080){if(f.gifts[id]){return false;}const GIFT={greta:[['kuchen',1]],lina:[['amethyst',1]],bruno:[['fischsuppe',1]],friederich:[['rubin',1]],koenigen:[['xbaum',1],['gold',500]]}[id];if(!GIFT)return false;
+  f.gifts[id]=1;for(const[it,c]of GIFT){if(it==='gold')P.gold+=c;else add(it,c);}addF(id,40);say(n.def.n,['Frohe Weihnachten! Das ist für dich!'],n);sfx('bell');return true;}
+ return false;});
+$('anibox').addEventListener('click',e=>{const b=e.target.closest('[data-face]');if(!b||!G.fest)return;take('pumpkin',1);add('kuerbislaterne',1);G.fest.carved=true;addF('lina',50);closeM();say('Lina',['Eine '+b.dataset.face+'e Kürbislaterne! Die ist dir richtig gut gelungen. Stell sie in dein Haus, nachts leuchtet sie!']);sfx('coin');});
+HK.on('interact',(x,y)=>{if(!onFarm())return false;const o=objects.get(K(x,y));
+ if(o&&o.t==='mail'){openLetter();return true;}
+ if(o&&o.t==='board'){openBoard();return true;}
+ if(o&&o.t==='osterei'){objects.delete(K(x,y));const f=G.fest||(G.fest={id:'ostern',eggs:0});f.eggs=(f.eggs||0)+1;P.gold+=20;sfx('pick');pops.push({x:(x+.5)*T,y:y*T,t:1,text:'+20 g',col:'#fff7c0'});
+  toast('Osterei gefunden! ('+f.eggs+' von 20)');if(f.eggs>=20){add('osterhase',1);P.gold+=500;say('Die Königen',['Du hast alle 20 Ostereier gefunden! Bravo! Hier ist dein königlicher Osterhase und 500 Gold. Und jetzt: Hausaufgaben!']);HK.run('allEggs');}return true;}
+ return false;});
+HK.on('canInteract',(x,y)=>{if(!onFarm())return false;const o=objects.get(K(x,y));return !!(o&&['mail','board','osterei'].includes(o.t));});
+function boardInit(){G.boardPos=fixedSpot('board',[[51,9],[52,9],[53,9],[50,9],[54,9],[51,11]]);}
+HK.on('endDay',()=>{checkHeartMail();angelEnd();festMorning();if(G.quest&&!G.quest.done)G.quest.left--;if(!G.quest||G.quest.done||G.quest.left<=0)newQuest();
+ updEvt();setTimeout(()=>{if(state!=='play')return;if(unread().length)toast('Du hast Post im Briefkasten!');for(const id of Object.keys(BDAY))if(isBday(id))toast('Heute hat '+npcName(id)+' Geburtstag! Ein Geschenk zählt doppelt.');},2600);});
+HK.on('newGame',()=>{G.mail=[];G.sent={};mailInit();boardInit();newQuest();updEvt();sendMail('Tante Hedwig','Hallo!\nHier im Briefkasten bekommst du ab jetzt Post. Wenn du dich mit den Leuten im Dorf anfreundest, schreiben sie dir bestimmt! Am Schwarzen Brett neben Gretas Laden hängen Aufträge, mit denen du Gold verdienen kannst.\nDeine Tante Hedwig',[['brot',2]]);});
+HK.on('load',()=>{mailInit();boardInit();if(!G.quest)newQuest();updEvt();});
+/* Kalender */
+function calendarHTML(){let h='<h3>Kalender: '+SEAS[G.season]+', Jahr '+G.year+'</h3><div class="cal">';
+ for(let d=1;d<=28;d++){const f=FEST.find(z=>z.s===G.season&&z.d===d),b=Object.keys(BDAY).filter(id=>BDAY[id][0]===G.season&&BDAY[id][1]===d);
+  h+='<div class="'+(d===G.day?'td ':'')+(f?'ev':b.length?'bd':'')+'"><b>'+WD[(d-1)%7]+' '+d+'</b>'+(f?'<small>'+f.n+'</small>':'')+b.map(id=>'<small>'+npcName(id)+' hat Geburtstag</small>').join('')+'</div>';}
+ return h+'</div>';}
+
+/* Festschmuck */
+function xfest(){return !!(G&&G.season===3&&G.day===25);}
+const PUMPS=[[45,21],[58,21],[45,28],[58,28],[49,21],[54,21],[49,29],[54,29],[44,24],[44,26]];
+const FDECO={ostern:[{k:'flags',x0:43,x1:60,y:19},{k:'eggbush',x:44,y:22},{k:'eggbush',x:59,y:22},{k:'eggbush',x:44,y:29},{k:'eggbush',x:59,y:29},{k:'eggbush',x:12,y:9}],
+ angeln:[{k:'flags',x0:49,x1:61,y:36},{k:'tent',x:45,y:36},{k:'flags',x0:43,x1:60,y:19}],
+ kuerbis:[{k:'flags',x0:43,x1:60,y:19,au:1},...PUMPS.map(([x,y])=>({k:'pump',x,y})),{k:'bale',x:46,y:21},{k:'bale',x:57,y:29},{k:'bale',x:46,y:29}],
+ weihnacht:[{k:'flags',x0:43,x1:60,y:19,xm:1}]};
+function fdecoNow(){const f=festToday();return f?FDECO[f.id]||[]:[];}
+function eggBushSprite(){return mk(20,22,g=>{R(g,'#5a3a1e',9,15,2,7);O(g,'#1f6a32',10,10,8.5,7.5);O(g,'#2b8a3e',10,9,7.5,6.5);O(g,'#4aa856',8,7,3,2.5);
+ const E=[[4,8,'#e84a6a'],[14,6,'#4ab0e0'],[10,12,'#f6d02a'],[6,13,'#a060e0'],[15,12,'#6ac84a'],[9,4,'#f08a30']];for(const[x,y,c]of E){R(g,'#d8c8a0',x+1,y-2,1,2);R(g,c,x,y,3,4);R(g,shade(c,60),x,y+1,3,1);}});}
+function pumpSprite(l){return mk(16,16,g=>{O(g,'#a84a10',8,10,7,5.5);O(g,'#e8741a',8,10,6.5,5);R(g,'#c85a14',5,6,1,9);R(g,'#c85a14',10,6,1,9);R(g,'#3a6a1e',7,3,2,4);R(g,'#5a8a2a',9,3,3,1);
+ const c=l?'#ffe070':'#5a2a08';R(g,c,4,8,2,2);R(g,c,10,8,2,2);R(g,c,7,10,2,1);R(g,c,4,12,8,1);R(g,c,5,13,1,1);R(g,c,8,13,1,1);R(g,c,11,13,1,1);});}
+function baleSprite(){return mk(16,14,g=>{R(g,'#8a6a20',1,3,14,11);R(g,'#e8c860',1,2,14,10);R(g,'#f6dc80',1,2,14,2);for(let x=2;x<15;x+=3)R(g,'#c8a840',x,4,1,7);R(g,'#7a4a22',1,5,14,1);R(g,'#7a4a22',1,9,14,1);});}
+function tentSprite(){return mk(40,40,g=>{R(g,'#5a3a1e',2,14,2,26);R(g,'#5a3a1e',36,14,2,26);for(let i=0;i<10;i++){R(g,i%2?'#f6f0e0':'#3a7ac8',i*4,10,4,8);}
+ for(let i=0;i<10;i++)R(g,i%2?'#f6f0e0':'#3a7ac8',i*4,18,4,1);for(let x=0;x<40;x+=4)O(g,x%8?'#f6f0e0':'#3a7ac8',x+2,18,2,1.6);R(g,'#2a5a98',0,8,40,2);R(g,'#8a5a2a',4,28,32,4);R(g,'#a8743a',4,26,32,3);
+ R(g,'#3a7ac8',14,0,12,8);R(g,'#f6f0e0',15,1,10,6);R(g,'#3a7ac8',17,3,6,2);R(g,'#5a3a1e',19,8,2,2);
+ R(g,'#9ad0ff',8,22,4,4);R(g,'#e8a040',22,23,6,3);R(g,'#c0c8d0',28,21,4,5);});}
+function drawFlags(d){const x0=d.x0*T+6,x1=(d.x1+1)*T-6,y=d.y*T+2,t=performance.now()/600;
+ for(const px of[x0-3,x1+1]){R(ctx,'#5a3a1e',px,y-2,2,T+14);R(ctx,'#7a4a22',px,y-2,1,T+14);}
+ const C=d.au?['#e8741a','#c8401a','#f6c030','#8a5a2a']:d.xm?['#c8202a','#2a8a3a','#f6d050','#f6f0e0']:['#e84a6a','#f6d02a','#4ab0e0','#6ac84a','#a060e0'];
+ const n=Math.floor((x1-x0)/8);for(let i=0;i<=n;i++){const px=x0+i*8,u=i/n,sag=Math.sin(u*Math.PI)*7;const py=Math.round(y+sag);
+  R(ctx,'#6a5a40',px,py,8,1);if(i===n)break;const c=C[i%C.length],sw=Math.round(Math.sin(t+i)*0.8);for(let r=0;r<6;r++)R(ctx,c,px+1+Math.floor(r/2)+sw*(r>3?1:0),py+1+r,6-r,1);}}
+function drawFD(d){const X=d.x*T,Y=d.y*T;
+ if(d.k==='flags')drawFlags(d);
+ else if(d.k==='eggbush')ctx.drawImage(spr('eggbush',eggBushSprite),X-2,Y+T-22);
+ else if(d.k==='pump'){const lit=G.time>=1080||G.time<360;ctx.drawImage(spr('pump'+(lit?1:0),()=>pumpSprite(lit)),X,Y);}
+ else if(d.k==='bale')ctx.drawImage(spr('bale',baleSprite),X,Y+2);
+ else if(d.k==='tent')ctx.drawImage(spr('tent',tentSprite),X-12,Y+T-40);}
+HK.draw[14]=e=>drawFD(e[2]);
+HK.on('drawList',(list,cx,cy,vw,vh)=>{if(!onFarm())return;for(const d of fdecoNow()){const y=d.k==='flags'?d.y*T+T+12:(d.y+1)*T-1;list.push([y,14,d]);}});
+HK.on('lights',L=>{if(!onFarm())return;const f=festToday();if(f&&f.id==='kuerbis')for(const[x,y]of PUMPS)L.push([(x+.5)*T,(y+.6)*T,26]);});
+
+window.KH={HK,get DQ(){return DQ},gift,npcAt,target,openLetter,openBoard,get festToday(){return festToday},newQuest,checkHeartMail,sendMail,get HOUSE(){return HOUSE},enterHouse,openAnimals,doBuild,BUILDS,get anis(){return anis},setupBuildings,get pet(){return pet},openCreator,renderSlots,parentGate,get SET(){return SET},setPlayMin:m=>{playMs=m*60000-500;},get G(){return G},P,crops,soil,get objects(){return objects},get M(){return M},enterMine,leaveMine,hurt,get npcs(){return npcs},endDay,showSummary,openShop,castRod,fishPress,get FI(){return FI},interact,useTool,talk};
 newGame();applyTheme();state='title';updTitleBtns();
 requestAnimationFrame(loop);
 }
