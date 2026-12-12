@@ -27,7 +27,7 @@ Aus Erzen lassen sich Qualitäts-Sprinkler, eine Stahl-Spitzhacke und ein Ritter
 ## Weihnachts-Design
 Im Pause-Menü (Esc bzw. „Menü“) und auf dem Titelbild lässt sich das Weihnachts-Design an- und ausschalten.
 Dann liegt Schnee, die Bäume tragen Lichterketten, Kugeln und Sterne, die Häuser Kränze und Lichter. Auf dem Dorfplatz stehen ein großer
-Weihnachtsbaum mit Geschenken, zwei Marktstände (Lebkuchen!) und Schneemänner. Du spielst den Weihnachtsmann, Greta, Lina und Bruno
+Weihnachtsbaum mit Geschenken, zwei Marktstände (Lebkuchen!) und Schneemänner. Haut man oft genug mit der Spitzhacke auf einen Schneemann, explodiert er bunt (am nächsten Tag steht er wieder da). Du spielst den Weihnachtsmann, Greta, Lina und Bruno
 sind Elfen und haben eigene Weihnachtssätze. Die Einstellung bleibt auf dem Gerät gespeichert, der Spielstand ist davon unabhängig.
 
 ## Steuerung
@@ -40,5 +40,5 @@ sind Elfen und haben eigene Weihnachtssätze. Die Einstellung bleibt auf dem Ger
 | Rucksack & Handwerk | I / Tab | „Tasche“ |
 
 ## Updates
-Nach einer Änderung an `index.html` in `sw.js` die Versionsnummer `kleeblatt-hof-v4` erhöhen,
+Nach einer Änderung an `index.html` in `sw.js` die Versionsnummer `kleeblatt-hof-v5` erhöhen,
 damit installierte Geräte die neue Version laden.
