@@ -165,6 +165,7 @@ body.xmas .tb{background:#c8302a;border-color:#6a1010}body.xmas #tE{background:#
 <button class="btn" id="b-help">Steuerung</button>
 <button class="btn" id="b-parent1">Eltern-Bereich</button>
 <button class="btn" id="b-xmas1">Weihnachts-Design: aus</button>
+<button class="btn" id="b-music1">Musik: an</button>
 </div>
 <small>Ein eigenes Spiel, inspiriert von klassischen Bauernhof-Rollenspielen.</small>
 </div></div>
@@ -239,7 +240,7 @@ button.vs{cursor:pointer}
 <div id="m-ask" class="modal"><div class="box panel ask" id="askbox"></div></div>
 <div id="m-sum" class="modal" style="background:rgba(10,13,20,.85)"><div class="box panel sum" id="sumbox"></div></div>
 <div id="m-menu" class="modal"><div class="box panel ask"><h2>Pause</h2><div class="col" style="display:flex;flex-direction:column;gap:10px;align-items:center">
-<button class="btn" data-close>Weiterspielen</button><button class="btn" id="b-save">Speichern</button><button class="btn" id="b-look">Figur &amp; Haustier</button><button class="btn" id="b-backup">Spielstand sichern</button><button class="btn" id="b-parent2">Eltern-Bereich</button><button class="btn" id="b-help2">Steuerung</button><button class="btn" id="b-xmas2">Weihnachts-Design: aus</button><button class="btn" id="b-mute">Ton: an</button><button class="btn" id="b-quit">Zum Titelbild</button></div></div></div>
+<button class="btn" data-close>Weiterspielen</button><button class="btn" id="b-save">Speichern</button><button class="btn" id="b-look">Figur &amp; Haustier</button><button class="btn" id="b-backup">Spielstand sichern</button><button class="btn" id="b-parent2">Eltern-Bereich</button><button class="btn" id="b-help2">Steuerung</button><button class="btn" id="b-xmas2">Weihnachts-Design: aus</button><button class="btn" id="b-music">Musik: an</button><button class="btn" id="b-mute">Ton: an</button><button class="btn" id="b-quit">Zum Titelbild</button></div></div></div>
 <style>
 .gem{width:min(640px,94vw);font-size:21px;line-height:1.2}
 .gemhead{display:flex;gap:18px;align-items:center;margin-bottom:8px}
@@ -1252,7 +1253,7 @@ cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;e.preven
  if(Math.abs(m.x-p.x)<=1&&Math.abs(m.y-p.y)<=1){if(m.x===p.x&&m.y===p.y)return;P.goal=null;if(canInteract(m.x,m.y))interact(m);else useTool(m);}
  else{P.goal={x:(e.clientX+camX)/S,y:Math.max(T,(e.clientY+camY)/S+6)};}});
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
-function toggleMute(){mute=!mute;$('b-mute').textContent='Ton: '+(mute?'aus':'an');toast(mute?'Ton aus':'Ton an');}
+function toggleMute(){mute=!mute;$('b-mute').textContent='Ton: '+(mute?'aus':'an');toast(mute?'Ton aus':'Ton an');if(!mute&&typeof musEnsure==='function')musEnsure();}
 /*TITLE_LOGIC*/
 $('b-help').onclick=()=>{state='helpTitle';openM('m-help');};
 $('b-help2').onclick=()=>openM('m-help');
@@ -2328,7 +2329,87 @@ function mineGen(f){const boss=f===50&&!G.bossDone,m=boss?bossFloor():genMine(f)
   else if(m.secret&&!G.crackHint){G.crackHint=1;toast('Eine Wand hier sieht rissig aus … Vielleicht hilft die Spitzhacke?');}},900);
  return m;}
 
-window.KH={HK,icon,insSpr,spr,addSecret,addLore,get BUGS(){return BUGS},INSDATA,openMuseum,quizOffer,quizNew,makeQ,mineGen,openSecret,checkBadges,BADGES,netSwing,get DQ(){return DQ},gift,npcAt,target,openLetter,openBoard,get festToday(){return festToday},newQuest,checkHeartMail,sendMail,get HOUSE(){return HOUSE},enterHouse,openAnimals,doBuild,BUILDS,get anis(){return anis},setupBuildings,get pet(){return pet},openCreator,renderSlots,parentGate,get SET(){return SET},setPlayMin:m=>{playMs=m*60000-500;},get G(){return G},P,crops,soil,get objects(){return objects},get M(){return M},enterMine,leaveMine,hurt,get npcs(){return npcs},endDay,showSummary,openShop,castRod,fishPress,get FI(){return FI},interact,useTool,talk};
+/* ---------- Etappe 5: Musik (eigene Melodien) ---------- */
+let MUSIC=true;try{MUSIC=localStorage.getItem('kleeblatt-hof-music')!=='0';}catch(e){}
+const NOTE={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
+function nfreq(n){const m=/^([A-G][#b]?)(-?\d)$/.exec(n);return m?440*Math.pow(2,((+m[2]+1)*12+NOTE[m[1]]-69)/12):0;}
+function trk(str){const o=[];let t=0;for(const tok of str.trim().split(/\s+/)){if(tok==='|')continue;const[n,d]=tok.split(':'),du=d?+d:1;if(n!=='r')o.push([t,nfreq(n),du]);t+=du;}return{n:o,len:t};}
+const arpT=(ch,pat)=>ch.map(c=>{const ns=c.split(' ');return pat.map(i=>ns[i%ns.length]).join(' ');}).join(' | ');
+const bassT=(roots,fifths,mode)=>roots.map((r,i)=>mode==='whole'?r+':8':mode==='half'?r+':4 '+fifths[i]+':4':r+':2 '+fifths[i]+':2 '+r+':2 '+fifths[i]+':2').join(' | ');
+const SONGS={
+ fruehling:{bpm:100,lead:'tri',
+  mel:'E5:2 G5:2 C6:3 B5 | A5:2 G5:2 D5:4 | C5:2 E5:2 A5:3 G5 | F5:2 E5:2 C5:4 | E5 F5 G5:2 G5 A5 G5:2 | F5 E5 D5:2 B4:2 D5:2 | C5:2 A4:2 F5:2 E5:2 | D5:2 G4:2 C5:4',
+  arp:arpT(['C4 E4 G4','B3 D4 G4','A3 C4 E4','A3 C4 F4','C4 E4 G4','B3 D4 G4','A3 C4 F4','B3 D4 G4'],[0,1,2,1,0,1,2,1]),
+  bass:bassT(['C3','G2','A2','F2','C3','G2','F2','G2'],['G3','D3','E3','C3','G3','D3','C3','D3'])},
+ sommer:{bpm:112,lead:'pulse',
+  mel:'D5 G5 B5:2 A5 G5 E5:2 | G5:2 E5 D5 B4:4 | C5 E5 G5:2 E5 G5 C6:2 | B5:2 A5:2 F#5:2 D5:2 | G5 A5 B5:2 D6:2 B5:2 | C6:2 B5 A5 G5:2 E5:2 | F#5 G5 A5:2 D5:2 F#5:2 | G5:4 r:4',
+  arp:arpT(['G3 B3 D4','E3 G3 B3','C4 E4 G4','D4 F#4 A4','G3 B3 D4','C4 E4 G4','D4 F#4 A4','G3 B3 D4'],[0,2,1,2,0,2,1,2]),
+  bass:bassT(['G2','E2','C3','D3','G2','C3','D3','G2'],['D3','B2','G3','A3','D3','G3','A3','D3']),perc:'..x...x.',kick:'x...x...'},
+ herbst:{bpm:88,lead:'tri',
+  mel:'A4:2 C5:2 E5:3 D5 | C5:2 A4:2 F4:4 | G4:2 C5:2 E5:2 G5:2 | F5:2 E5 D5 B4:4 | C5:2 B4 A4 E5:4 | F5:2 E5 D5 A4:4 | G#4:2 B4:2 E5:2 D5:2 | C5:2 B4:2 A4:4',
+  arp:arpT(['A3 C4 E4','A3 C4 F4','G3 C4 E4','G3 B3 D4','A3 C4 E4','A3 D4 F4','G#3 B3 E4','A3 C4 E4'],[0,1,2,1,2,1,0,1]),
+  bass:bassT(['A2','F2','C3','G2','A2','D3','E2','A2'],['E3','C3','G3','D3','E3','A3','B2','E3'],'half')},
+ winter:{bpm:72,lead:'bell',
+  mel:'F#5:4 A5:2 F#5:2 | D5:4 B4:4 | G5:2 F#5:2 E5:2 D5:2 | E5:6 r:2 | A5:4 B5:2 A5:2 | G5:4 D5:4 | E5:2 F#5:2 G5:2 E5:2 | C#5:4 D5:4',
+  pad:['D4 F#4 A4','B3 D4 F#4','B3 D4 G4','C#4 E4 A4','D4 F#4 A4','B3 D4 G4','B3 E4 G4','C#4 E4 A4'],
+  bass:bassT(['D3','B2','G2','A2','D3','G2','E2','A2'],[],'whole')},
+ mine:{bpm:76,lead:'pluck',echo:1,
+  mel:'E5:2 r G5 B4:4 | r:2 C5:2 E5:2 r:2 | A4:2 r C5 E5:3 D5 | D#5:4 B4:4 | G5:2 F#5:2 E5:2 r:2 | E5:2 D5:2 C5:4 | A4:2 C5:2 B4:2 A4:2 | B4:6 r:2',
+  pad:['E3 B3 G4','C3 G3 E4','A2 E3 C4','B2 F#3 D#4','E3 B3 G4','C3 G3 E4','A2 E3 C4','B2 F#3 D#4'],
+  bass:bassT(['E2','C3','A2','B2','E2','C3','A2','B2'],[],'whole')},
+ weihnacht:{bpm:108,lead:'bell',
+  mel:'A5:2 C6:2 A5:2 F5:2 | D6:2 C6:2 A5:4 | Bb5 A5 G5:2 F5:2 D5:2 | E5:2 G5:2 C6:4 | C6 D6 C6:2 A5:2 F5:2 | G5:2 Bb5:2 D6:4 | C6:2 Bb5:2 G5:2 E5:2 | F5:4 r:4',
+  arp:arpT(['F4 A4 C5','D4 F4 A4','D4 F4 Bb4','C4 E4 G4','F4 A4 C5','D4 F4 Bb4','C4 E4 G4','F4 A4 C5'],[0,1,2,1,0,1,2,1]),
+  bass:bassT(['F2','D3','Bb2','C3','F2','Bb2','C3','F2'],['C3','A2','F3','G3','C3','F3','G3','C3']),perc:'x.x.x.x.'}};
+for(const k in SONGS){const S=SONGS[k];S.len=64;S.at=Array.from({length:64},()=>[]);
+ const put=(v,tr)=>{for(const[t,f,d]of trk(tr).n)if(t<64)S.at[t].push([v,f,d]);};
+ put('lead',S.mel);if(S.arp)put('arp',S.arp);put('bass',S.bass);
+ if(S.pad)S.pad.forEach((c,i)=>{for(const n of c.split(' '))S.at[i*8].push(['pad',nfreq(n),8]);});
+ for(let i=0;i<64;i++){if(S.perc&&S.perc[i%8]==='x')S.at[i].push(['shk',0,1]);if(S.kick&&S.kick[i%8]==='x')S.at[i].push(['kick',0,1]);}}
+const MUS={cur:null,song:null,step:0,next:0,level:0,target:0,timer:null,out:null,lp:null,dl:null,noise:null};
+function musInit(){if(MUS.out)return;const o=AC.createGain();o.gain.value=0;o.connect(AC.destination);MUS.out=o;
+ const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;lp.Q.value=.4;lp.connect(o);MUS.lp=lp;
+ const dl=AC.createDelay(1),fb=AC.createGain(),wet=AC.createGain();dl.delayTime.value=.47;fb.gain.value=.34;wet.gain.value=.55;dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(o);MUS.dl=dl;
+ const nb=AC.createBuffer(1,AC.sampleRate*.25|0,AC.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;MUS.noise=nb;}
+function vOsc(type,f,t,dur,peak,att,rel,dest){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(peak,t+att);g.gain.setTargetAtTime(peak*.6,t+att,.09);g.gain.setTargetAtTime(.0001,t+Math.max(att,dur),rel/3);
+ o.connect(g);for(const d of(Array.isArray(dest)?dest:[dest]))g.connect(d);o.start(t);o.stop(t+Math.max(att,dur)+rel+.05);}
+function vBell(f,t,dur,peak,dest){const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),g2=AC.createGain();o.type='sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2.76;
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(peak,t+.006);g.gain.setTargetAtTime(.0001,t+.01,Math.min(.9,dur*.5+.25));
+ g2.gain.setValueAtTime(.0001,t);g2.gain.linearRampToValueAtTime(peak*.28,t+.004);g2.gain.setTargetAtTime(.0001,t+.006,.09);
+ o.connect(g);o2.connect(g2);for(const d of dest){g.connect(d);g2.connect(d);}o.start(t);o2.start(t);o.stop(t+dur+2.6);o2.stop(t+.8);}
+function vNoise(t,peak,len,hp){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=MUS.noise;f.type='highpass';f.frequency.value=hp;
+ g.gain.setValueAtTime(peak,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(f);f.connect(g);g.connect(MUS.out);s.start(t);s.stop(t+len+.02);}
+function vKick(t){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(48,t+.12);g.gain.setValueAtTime(.32,t);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g);g.connect(MUS.out);o.start(t);o.stop(t+.18);}
+function playStep(S,step,t,sd){const out=MUS.out,ec=S.echo?[out,MUS.dl]:[out];
+ for(const[v,f,d]of S.at[step]){const dur=d*sd;
+  if(v==='lead'){if(S.lead==='tri'){vOsc('triangle',f,t,dur*.88,.42,.012,.22,out);vOsc('sine',f*2,t,dur*.5,.05,.01,.15,out);}
+   else if(S.lead==='pulse')vOsc('square',f,t,dur*.85,.13,.008,.16,MUS.lp);
+   else if(S.lead==='bell')vBell(f,t,dur,.36,ec);
+   else vOsc('triangle',f,t,Math.min(dur,.18),.42,.005,.45,ec);}
+  else if(v==='arp')vOsc('sine',f,t,dur*.8,.12,.01,.18,out);
+  else if(v==='bass')vOsc('triangle',f,t,dur*.9,.36,.015,.16,out);
+  else if(v==='pad')vOsc('sine',f,t,dur*.92,.06,.45,.9,ec);
+  else if(v==='shk')vNoise(t,S.lead==='bell'?.05:.035,.05,6500);
+  else if(v==='kick')vKick(t);}}
+function musWanted(){if(!MUSIC||mute)return null;if(state==='title'||!G)return X?'weihnacht':'fruehling';if(scene==='mine')return 'mine';if(X||xfest())return 'weihnacht';return['fruehling','sommer','herbst','winter'][G.season];}
+function musTick(){if(!AC||!MUS.out)return;const want=document.hidden?null:musWanted(),now=AC.currentTime;
+ let vol=.14;if(G&&state!=='title'){if(G.time>=1200)vol*=.65;if(G.rain)vol*=.85;if(scene==='house')vol*=.8;}
+ if(want!==MUS.cur){MUS.target=0;if(MUS.level<.004){MUS.cur=want;MUS.song=want?SONGS[want]:null;MUS.step=0;MUS.next=now+.1;}}
+ else MUS.target=want?vol:0;
+ MUS.level+=(MUS.target-MUS.level)*.12;if(Math.abs(MUS.target-MUS.level)<.0005)MUS.level=MUS.target;MUS.out.gain.setTargetAtTime(MUS.level,now,.06);
+ if(!MUS.song||MUS.cur!==want)return;const S=MUS.song,sd=60/S.bpm/2;if(MUS.next<now-.25)MUS.next=now+.05;
+ while(MUS.next<now+.18){playStep(S,MUS.step,MUS.next,sd);MUS.step=(MUS.step+1)%S.len;MUS.next+=sd;}}
+function musEnsure(){if(!MUSIC||mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();musInit();if(!MUS.timer)MUS.timer=setInterval(musTick,50);}catch(e){}}
+for(const ev of['pointerdown','keydown','touchstart'])addEventListener(ev,musEnsure,{passive:true});
+function updMusBtn(){for(const id of['b-music','b-music1']){const b=$(id);if(b)b.textContent='Musik: '+(MUSIC?'an':'aus');}}
+function toggleMusic(){MUSIC=!MUSIC;try{localStorage.setItem('kleeblatt-hof-music',MUSIC?'1':'0');}catch(e){}updMusBtn();if(MUSIC)musEnsure();toast(MUSIC?'Musik an':'Musik aus');}
+$('b-music').onclick=toggleMusic;$('b-music1').onclick=toggleMusic;updMusBtn();
+async function musRender(name,sec){const real=AC,realM={...MUS};const off=new OfflineAudioContext(1,Math.floor(44100*sec),44100);AC=off;MUS.out=null;musInit();MUS.out.gain.value=.11;
+ const S=SONGS[name],sd=60/S.bpm/2;let t=.05,st=0;while(t<sec-.5){playStep(S,st,t,sd);st=(st+1)%64;t+=sd;}
+ const buf=await off.startRendering();AC=real;Object.assign(MUS,realM);const d=buf.getChannelData(0);let pk=0,ss=0;for(const v of d){const a=Math.abs(v);if(a>pk)pk=a;ss+=v*v;}return{peak:+pk.toFixed(3),rms:+Math.sqrt(ss/d.length).toFixed(4)};}
+
+window.KH={HK,musRender,get MUS(){return MUS},SONGS,icon,insSpr,spr,addSecret,addLore,get BUGS(){return BUGS},INSDATA,openMuseum,quizOffer,quizNew,makeQ,mineGen,openSecret,checkBadges,BADGES,netSwing,get DQ(){return DQ},gift,npcAt,target,openLetter,openBoard,get festToday(){return festToday},newQuest,checkHeartMail,sendMail,get HOUSE(){return HOUSE},enterHouse,openAnimals,doBuild,BUILDS,get anis(){return anis},setupBuildings,get pet(){return pet},openCreator,renderSlots,parentGate,get SET(){return SET},setPlayMin:m=>{playMs=m*60000-500;},get G(){return G},P,crops,soil,get objects(){return objects},get M(){return M},enterMine,leaveMine,hurt,get npcs(){return npcs},endDay,showSummary,openShop,castRod,fishPress,get FI(){return FI},interact,useTool,talk};
 newGame();applyTheme();state='title';updTitleBtns();
 requestAnimationFrame(loop);
 }
