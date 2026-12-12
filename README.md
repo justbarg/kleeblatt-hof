@@ -45,6 +45,12 @@ sind Elfen und haben eigene Weihnachtssätze. Die Einstellung bleibt auf dem Ger
 | Schenken | F | „Geben“ |
 | Rucksack & Handwerk | I / Tab | „Tasche“ |
 
+## Spielzeit-Hinweis
+Nach 15, 30 und 45 Minuten durchgehender Spielzeit erscheint die Meldung „Du hast schon XX Minuten gespielt.“
+Gezählt wird echte Zeit ab „Neues Spiel“ oder „Weiterspielen“, nicht auf dem Titelbild. Ist das Spiel länger als
+10 Minuten im Hintergrund, beginnt die Zählung von vorn. Ein offenes Gespräch oder Menü wird nicht unterbrochen,
+die Meldung erscheint direkt danach.
+
 ## Updates
-Nach einer Änderung an `index.html` in `sw.js` die Versionsnummer `kleeblatt-hof-v7` erhöhen,
+Nach einer Änderung an `index.html` in `sw.js` die Versionsnummer `kleeblatt-hof-v8` erhöhen,
 damit installierte Geräte die neue Version laden.
