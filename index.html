@@ -341,7 +341,10 @@ Object.assign(ITEMS,{
  tee:{n:'Kräutertee',p:40,e:10,h:50,d:'Heilt 50 Leben.'},
 });
 for(const id in GEMDATA){const D=GEMDATA[id];ITEMS[id]={n:D.n,p:D.p,gem:1,d:D.txt.split('. ')[0]+'.'};}
-const UPGR={pick2:{n:'Stahl-Spitzhacke',ic:'pick',d:'Doppelter Schaden an Steinen.'},sword2:{n:'Ritterschwert',ic:'sword',d:'Doppelter Schaden an Monstern.'}};
+const UPGR={pick2:{n:'Stahl-Spitzhacke',ic:'pick',d:'Macht aus deiner Spitzhacke eine Stahl-Spitzhacke: doppelter Schaden an Steinen.'},sword2:{n:'Ritterschwert',ic:'sword',d:'Macht aus deinem Schwert ein Ritterschwert: doppelter Schaden an Monstern.'}};
+function syncUpg(){const u=(G&&G.upg)||{};ITEMS.pick.n=u.pick2?'Stahl-Spitzhacke':'Spitzhacke';ITEMS.pick.d=u.pick2?'Zerschlägt Steine doppelt so schnell. Entfernt leere Beete.':'Zerschlägt Steine, entfernt leere Beete.';
+ ITEMS.sword.n=u.sword2?'Ritterschwert':'Schwert';ITEMS.sword.d=u.sword2?'Doppelter Schaden gegen Schleime und Fledermäuse. Mäht auch Unkraut.':'Vertreibt Schleime und Fledermäuse. Mäht auch Unkraut.';
+ ITEMS.can.n=u.can2?'Kupfer-Gießkanne':'Gießkanne';ITEMS.can.d=u.can2?'Fasst 100 Füllungen. Am Wasser auffüllen.':'Gießt Beete. Am Wasser auffüllen.';for(const k of['pick2','sword2','can2'])delete ICON[k];}
 const RECIPES=[
  {id:'sprinkler',need:{stone:15,wood:10},out:1},
  {id:'fence',need:{wood:2},out:4},
@@ -447,7 +450,7 @@ function drawIcon(g,id){if(GEMDATA[id]){gemIcon(g,id);return;}
  case 'hoe':L(g,'#8a5a2a',3,14,10,4,2);R(g,'#9aa0a8',8,2,6,3);R(g,'#6a7078',8,5,6,1);break;
  case 'can':{const c=G&&G.upg&&G.upg.can2?'#c8743a':'#4a7ab0',l=G&&G.upg&&G.upg.can2?'#e8a060':'#6a9ad0';R(g,c,3,6,8,8);R(g,l,3,6,8,2);R(g,shade('#2a4a70',0),5,3,4,1);R(g,'#2a4a70',4,3,1,4);R(g,'#2a4a70',9,3,1,4);L(g,c,11,10,14,5,2);R(g,l,13,3,3,3);break;}
  case 'axe':L(g,'#8a5a2a',4,14,10,3,2);R(g,'#a0a8b0',9,2,5,6);R(g,'#d8e0e8',13,2,1,6);break;
- case 'pick':L(g,'#8a5a2a',5,14,10,4,2);R(g,'#a0a8b0',4,3,10,2);R(g,'#a0a8b0',2,5,3,2);R(g,'#a0a8b0',13,5,3,2);break;
+ case 'pick':{const st=G&&G.upg&&G.upg.pick2,hc=st?'#5a7ab0':'#a0a8b0';L(g,st?'#5a3a1e':'#8a5a2a',5,14,10,4,2);R(g,hc,4,3,10,2);R(g,hc,2,5,3,2);R(g,hc,13,5,3,2);if(st){R(g,'#d8e8ff',4,3,10,1);R(g,'#d8e8ff',2,5,1,2);R(g,'#d8e8ff',15,5,1,2);R(g,'#f2c14e',8,3,2,3);}break;}
  case 'sickle':L(g,'#8a5a2a',3,14,6,10,2);O(g,'#c8d0d8',9,7,5.5);g.globalCompositeOperation='destination-out';O(g,'#000',10,9,4.5);g.globalCompositeOperation='source-over';break;
  case 'lebkuchen':O(g,'#a8642a',6,7,3.5);O(g,'#a8642a',10,7,3.5);for(let y=8;y<15;y++){const w=Math.max(0,7-(y-8));R(g,'#a8642a',8-w,y,w*2,1);}L(g,'#fff',4,7,8,12,1);L(g,'#fff',8,12,12,7,1);R(g,'#e8303c',7,8,2,2);break;
  case 'sword':L(g,G&&G.upg&&G.upg.sword2?'#f2e8a0':'#d8dce8',5,10,13,2,2);L(g,'#ffffff',6,9,12,3,1);R(g,'#f2c14e',3,9,5,2);R(g,'#f2c14e',5,7,2,5);L(g,'#7a4a22',2,14,4,12,2);break;
@@ -491,7 +494,7 @@ function drawIcon(g,id){if(GEMDATA[id]){gemIcon(g,id);return;}
  }
 }
 const ICON={};
-function icon(id){const k=id==='can'&&G&&G.upg&&G.upg.can2?'can2':id==='sword'&&G&&G.upg&&G.upg.sword2?'sword2':id;if(!ICON[k]){const c=mk(16,16,g=>drawIcon(g,id));ICON[k]={cv:c,url:c.toDataURL()};}return ICON[k];}
+function icon(id){const k=id==='can'&&G&&G.upg&&G.upg.can2?'can2':id==='sword'&&G&&G.upg&&G.upg.sword2?'sword2':id==='pick'&&G&&G.upg&&G.upg.pick2?'pick2':id;if(!ICON[k]){const c=mk(16,16,g=>drawIcon(g,id));ICON[k]={cv:c,url:c.toDataURL()};}return ICON[k];}
 
 /* ---------- Grafik: Welt ---------- */
 const GRASS=[['#6fbf3a','#5ea92e','#86d14a'],['#4e9a2a','#43862a','#5cad33'],['#b8a046','#a08a3a','#caaf52'],['#eef3f6','#d8e2ea','#ffffff']];
@@ -675,7 +678,7 @@ function newGame(){
  leaveMine(true);
  G={day:1,season:0,year:1,time:360,rain:false,rainT:false,bin:[],talked:{},gifted:{},f:{},gemsFound:{},fishFound:{},upg:{},pine:0,mineMax:0,mineChest:0};for(const d of NPCDEF)G.f[d.id]=0;
  Object.assign(P,{x:10.5*T,y:9*T-2,dir:0,energy:100,maxE:100,gold:500,invSize:20,canMax:40,can:40,inv:Array(30).fill(null),sel:0,busy:false,cd:0,swing:0,goal:null,hp:100,maxHp:100,iv:0});
- delete ICON.can2;delete ICON.sword2;
+ syncUpg();
  for(const i of['hoe','can','axe','pick','sickle','rod'])add(i,1,true);add('radish_s',15,true);
  soil.clear();crops.clear();setupWorld();genObjects();buildGround();spawnNPCs();refreshBar();FI=null;
 }
@@ -976,7 +979,7 @@ function load(){try{const d=JSON.parse(localStorage.getItem(SK));if(!d||d.v!==1)
  setupWorld();objects.clear();for(const[k,v]of d.obj)objects.set(k,v);soil.clear();for(const[k,v]of d.soil)soil.set(k,v);crops.clear();for(const[k,v]of d.crops)crops.set(k,v);
  for(const b of buildings){for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++){objects.delete(K(x,y));soil.delete(K(x,y));crops.delete(K(x,y));}}
  for(let y=4;y<=6;y++){objects.delete(K(25,y));soil.delete(K(25,y));crops.delete(K(25,y));}
- delete ICON.can2;delete ICON.sword2;buildGround();spawnNPCs();refreshBar();FI=null;return true;}catch(e){return false;}}
+ syncUpg();buildGround();spawnNPCs();refreshBar();FI=null;return true;}catch(e){return false;}}
 
 /* ---------- Ton ---------- */
 let AC=null,mute=false;
@@ -1056,7 +1059,7 @@ $('invbox').addEventListener('click',e=>{
  if(sl){const i=+sl.dataset.slot;if(invPick<0){if(P.inv[i])invPick=i;}else{if(invPick!==i){const t=P.inv[i];P.inv[i]=P.inv[invPick];P.inv[invPick]=t;}invPick=-1;}refreshBar();renderInv();return;}
  if(e.target.id==='b-trash'&&invPick>=0){P.inv[invPick]=null;invPick=-1;refreshBar();renderInv();sfx('bad');return;}
  const cr=e.target.closest('[data-craft]');if(cr&&!cr.disabled){const r=RECIPES.find(z=>z.id===cr.dataset.craft);
-  if(r.upg){for(const[id,n]of Object.entries(r.need))take(id,n);G.upg[r.id]=1;delete ICON.sword2;toast(UPGR[r.id].n+' geschmiedet!');sfx('coin');refreshBar();renderInv();return;}
+  if(r.upg){for(const[id,n]of Object.entries(r.need))take(id,n);G.upg[r.id]=1;syncUpg();toast(r.id==='pick2'?'Deine Spitzhacke ist jetzt eine Stahl-Spitzhacke! Sie zerschlägt Steine doppelt so schnell.':'Dein Schwert ist jetzt ein Ritterschwert! Es macht doppelten Schaden.');sfx('coin');refreshBar();renderInv();return;}
   if(!canAdd(r.id)){toast('Rucksack voll!');return;}for(const[id,n]of Object.entries(r.need))take(id,n);add(r.id,r.out,true);toast(ITEMS[r.id].n+(r.out>1?' ×'+r.out:'')+' hergestellt!');sfx('coin');renderInv();}
 });
 
@@ -1081,7 +1084,7 @@ $('shopbox').addEventListener('click',e=>{
  const b=e.target.closest('[data-buy]');
  if(b){const s=stock().find(z=>z.id===b.dataset.buy);if(!s)return;let n=s.upg?1:(many?5:1);n=Math.min(n,Math.floor(P.gold/s.price));if(n<1){toast('Nicht genug Gold.');sfx('bad');return;}
   if(s.id==='kescher'&&count('kescher')){toast('Du hast schon einen Kescher.');return;}
-  if(s.upg){G.upg[s.id]=1;if(s.id==='bag')P.invSize=30;if(s.id==='can2'){P.canMax=100;P.can=100;}toast(s.name+' gekauft!');}
+  if(s.upg){G.upg[s.id]=1;if(s.id==='bag')P.invSize=30;if(s.id==='can2'){P.canMax=100;P.can=100;}syncUpg();toast(s.name+' gekauft!');}
   else{if(!canAdd(s.id)){toast('Rucksack voll!');return;}add(s.id,n,true);}
   P.gold-=s.price*n;sfx('coin');refreshBar();renderShop();return;}
  const sl=e.target.closest('[data-sell]');

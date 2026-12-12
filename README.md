@@ -46,5 +46,5 @@ sind Elfen und haben eigene Weihnachtssätze. Die Einstellung bleibt auf dem Ger
 | Rucksack & Handwerk | I / Tab | „Tasche“ |
 
 ## Updates
-Nach einer Änderung an `index.html` in `sw.js` die Versionsnummer `kleeblatt-hof-v6` erhöhen,
+Nach einer Änderung an `index.html` in `sw.js` die Versionsnummer `kleeblatt-hof-v7` erhöhen,
 damit installierte Geräte die neue Version laden.
