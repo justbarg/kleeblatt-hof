@@ -159,20 +159,53 @@ body.xmas .tb{background:#c8302a;border-color:#6a1010}body.xmas #tE{background:#
 <h1>Kleeblatt-Hof</h1>
 <p><span class="ns">Ein gemütliches Farm-Abenteuer</span><span class="xs">Frohe Weihnachten auf dem Hof!</span></p>
 <div class="col">
-<button class="btn" id="b-new">Neues Spiel</button>
 <button class="btn" id="b-cont">Weiterspielen</button>
+<button class="btn" id="b-new">Neues Spiel</button>
+<button class="btn" id="b-slots">Spielstände</button>
 <button class="btn" id="b-help">Steuerung</button>
+<button class="btn" id="b-parent1">Eltern-Bereich</button>
 <button class="btn" id="b-xmas1">Weihnachts-Design: aus</button>
 </div>
 <small>Ein eigenes Spiel, inspiriert von klassischen Bauernhof-Rollenspielen.</small>
 </div></div>
+<style>
+.slots{display:grid;gap:10px}
+.slotc{display:flex;gap:12px;align-items:center;background:#efdcae;border-radius:6px;padding:8px 10px;flex-wrap:wrap}
+.slotc img{width:48px;height:72px;image-rendering:pixelated;background:#e8d3a0;border:3px solid #b88a55;border-radius:4px}
+.slotc .si{flex:1;display:flex;flex-direction:column;font-size:20px;min-width:150px}.slotc .si b{font-weight:400;font-size:26px;color:var(--wood2)}
+.slotc .sb{display:flex;gap:6px;flex-wrap:wrap}.slotc .sb .btn{font-size:18px;padding:2px 10px;min-height:38px}
+.create{width:min(780px,96vw)}
+.crg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px}
+.crp{display:flex;flex-direction:column;align-items:center;gap:8px;background:#e8d3a0;border:3px solid #b88a55;border-radius:6px;padding:10px;align-self:start}
+.crp canvas{image-rendering:pixelated}
+.crf label{display:flex;flex-direction:column;font-size:20px;margin-bottom:6px}
+.crf input,.prow select,#bk-code,#bk-in,#gate-in{font:inherit;font-size:20px;padding:4px 8px;border:3px solid #b88a55;border-radius:4px;background:#fffaf0;color:var(--ink)}
+.crl{font-size:20px;margin-top:6px}
+.sw{display:flex;flex-wrap:wrap;gap:6px;margin:3px 0}
+.swb{width:34px;height:34px;border:3px solid #7a4a2a;border-radius:50%;cursor:pointer;padding:0}
+.swb.on{outline:3px solid #d4301c;outline-offset:2px}
+.opt{font:inherit;font-size:18px;background:#efdcae;border:3px solid #b88a55;border-radius:4px;padding:2px 10px;cursor:pointer;color:var(--ink);min-height:38px}
+.opt.on{background:#7a4a2a;color:#fff7e0;border-color:#4e2f17}
+.prow{display:flex;flex-direction:column;font-size:21px;margin:8px 0}
+#bk-code,#bk-in{width:100%;font-size:14px;font-family:monospace;resize:vertical}
+#gate-in{width:140px;text-align:center;font-size:28px}
+.tbox .col{flex-direction:row;flex-wrap:wrap;justify-content:center;max-width:600px;margin:auto}
+@media(max-width:600px){.crg{grid-template-columns:1fr}}
+@media(max-height:560px){.tbox h1{font-size:46px}.tbox p{margin:2px 0 10px;font-size:20px}.tbox .btn{font-size:20px;min-width:180px}.tbox .col{gap:6px}.tbox small{margin-top:8px}}
+</style>
+<div id="m-slots" class="modal" style="z-index:24"><div class="box panel" id="slotbox" style="width:min(740px,96vw)"></div></div>
+<div id="m-create" class="modal" style="z-index:26"><div class="box panel create" id="crbox"></div></div>
+<div id="m-backup" class="modal" style="z-index:27"><div class="box panel" id="bkbox" style="width:min(640px,96vw)"></div></div>
+<div id="m-parent" class="modal" style="z-index:28"><div class="box panel" id="parbox" style="width:min(580px,96vw)"></div></div>
+<div id="m-gate" class="modal" style="z-index:30"><div class="box panel ask" id="gatebox"></div></div>
+<div id="m-lock" class="modal" style="z-index:40;background:rgba(10,13,20,.9)"><div class="box panel ask" id="lockbox"></div></div>
 <div id="m-nw" class="modal" style="z-index:25"><div class="box panel ask" id="nwbox"></div></div>
 <div id="m-inv" class="modal"><div class="box panel" id="invbox"></div></div>
 <div id="m-shop" class="modal"><div class="box panel" id="shopbox"></div></div>
 <div id="m-ask" class="modal"><div class="box panel ask" id="askbox"></div></div>
 <div id="m-sum" class="modal" style="background:rgba(10,13,20,.85)"><div class="box panel sum" id="sumbox"></div></div>
 <div id="m-menu" class="modal"><div class="box panel ask"><h2>Pause</h2><div class="col" style="display:flex;flex-direction:column;gap:10px;align-items:center">
-<button class="btn" data-close>Weiterspielen</button><button class="btn" id="b-save">Speichern</button><button class="btn" id="b-help2">Steuerung</button><button class="btn" id="b-xmas2">Weihnachts-Design: aus</button><button class="btn" id="b-mute">Ton: an</button><button class="btn" id="b-quit">Zum Titelbild</button></div></div></div>
+<button class="btn" data-close>Weiterspielen</button><button class="btn" id="b-save">Speichern</button><button class="btn" id="b-look">Figur &amp; Haustier</button><button class="btn" id="b-backup">Spielstand sichern</button><button class="btn" id="b-parent2">Eltern-Bereich</button><button class="btn" id="b-help2">Steuerung</button><button class="btn" id="b-xmas2">Weihnachts-Design: aus</button><button class="btn" id="b-mute">Ton: an</button><button class="btn" id="b-quit">Zum Titelbild</button></div></div></div>
 <style>
 .gem{width:min(640px,94vw);font-size:21px;line-height:1.2}
 .gemhead{display:flex;gap:18px;align-items:center;margin-bottom:8px}
@@ -211,7 +244,7 @@ body.xmas .tb{background:#c8302a;border-color:#6a1010}body.xmas #tE{background:#
 {
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
-const T=16,SK='kleeblatt-hof-save-1';let W=64,H=48;
+const T=16,SK0='kleeblatt-hof-save-';let slot=1;const slotKey=i=>SK0+i;let W=64,H=48;
 let S=3,camX=0,camY=0,state='title',titleT=0;
 function resize(){cv.width=innerWidth;cv.height=innerHeight;S=Math.max(2,Math.round(Math.min(innerWidth/(T*24),innerHeight/(T*14))));}
 addEventListener('resize',resize);resize();
@@ -518,6 +551,11 @@ function drawChar(g,c,d,f){
  if(c.long){if(d===0){R(g,hc,3,6,1,7);R(g,hc,12,6,1,7);}else if(d===1)R(g,hc,3,9,10,4);else R(g,hc,d===2?9:3,8,4,5);}
  if(c.bun)R(g,hc,6,0,4,3);
  if(c.beard&&d!==1){if(d===0)R(g,hc,5,8,6,3);else R(g,hc,d===2?4:7,8,5,3);}
+ if(c.tails){if(d!==3){R(g,hc,13,4,2,5);R(g,'#e04060',13,4,2,1);}if(d!==2){R(g,hc,1,4,2,5);R(g,'#e04060',1,4,2,1);}}
+ if(c.curly){for(const[a,b]of[[3,2],[5,1],[8,1],[11,2],[12,4],[3,4]])R(g,hc,a,b,2,2);if(d===1)R(g,hc,3,9,10,2);}
+ if(c.spiky){for(const a of[4,6,8,10])R(g,hc,a,0,1,2);R(g,hc,5,1,6,1);}
+ if(c.straw){R(g,'#e8c870',1,3,14,1);R(g,'#d8b050',4,0,8,3);R(g,'#a06a30',4,2,8,1);R(g,'#f0d890',5,0,3,1);}
+ if(c.beanie){R(g,c.beanie,4,1,8,3);R(g,shade(c.beanie,-30),4,3,8,1);R(g,'#f4f4f4',7,0,2,1);}
  if(c.cap){R(g,c.cap,3,1,10,3);if(d===0)R(g,shade(c.cap,-35),3,4,10,1);if(d===2)R(g,c.cap,1,3,4,1);if(d===3)R(g,c.cap,11,3,4,1);}
  if(c.dress){R(g,c.shirt,3,15,10,7);R(g,shade(c.shirt,-35),3,21,10,1);R(g,'#f2c14e',3,17,10,1);R(g,'#f4f4f4',4,10,8,2);R(g,'#1a1a1a',5,10,1,1);R(g,'#1a1a1a',8,11,1,1);R(g,'#1a1a1a',10,10,1,1);if(d===0){R(g,'#f2c14e',13,8,1,9);R(g,'#f2c14e',12,6,3,2);R(g,'#e8303c',13,6,1,1);}}
  if(c.crown){R(g,'#f2c14e',4,1,8,2);R(g,'#f2c14e',4,0,1,1);R(g,'#f2c14e',7,0,2,1);R(g,'#f2c14e',11,0,1,1);R(g,'#e8303c',7,1,2,1);R(g,'#40a0ff',5,2,1,1);R(g,'#40d080',10,2,1,1);}
@@ -677,13 +715,14 @@ function buildGround(){const s=X?3:G.season;groundX=X;groundCv=mk(W*T,H*T,g=>{fo
 const P={x:0,y:0,dir:0,anim:0,energy:100,maxE:100,gold:500,inv:Array(30).fill(null),invSize:20,sel:0,can:40,canMax:40,busy:false,cd:0,swing:0,swingId:null,moving:false};
 let pFrames=charFrames(X?SANTA:PLAYERCOL);
 const npcCol=d=>X&&XCOL[d.id]?XCOL[d.id]:d.col;
-function newGame(){
- leaveMine(true);
- G={day:1,season:0,year:1,time:360,rain:false,rainT:false,bin:[],talked:{},gifted:{},f:{},gemsFound:{},fishFound:{},upg:{},pine:0,mineMax:0,mineChest:0};for(const d of NPCDEF)G.f[d.id]=0;
+function newGame(o){
+ o=o||{};leaveMine(true);
+ G={name:o.name||'',farm:o.farm||'Kleeblatt-Hof',look:o.look||defLook(),pet:o.pet||{type:'hund',col:0,name:'Bello',love:0},unlock:{},day:1,season:0,year:1,time:360,rain:false,rainT:false,bin:[],talked:{},gifted:{},f:{},gemsFound:{},fishFound:{},upg:{},pine:0,mineMax:0,mineChest:0};for(const d of NPCDEF)G.f[d.id]=0;
  Object.assign(P,{x:10.5*T,y:9*T-2,dir:0,energy:100,maxE:100,gold:500,invSize:20,canMax:40,can:40,inv:Array(30).fill(null),sel:0,busy:false,cd:0,swing:0,goal:null,hp:100,maxHp:100,iv:0});
  syncUpg();
  for(const i of['hoe','can','axe','pick','sickle','rod'])add(i,1,true);add('radish_s',15,true);
  soil.clear();crops.clear();setupWorld();genObjects();buildGround();spawnNPCs();refreshBar();FI=null;
+ pFrames=charFrames(playerCol());petInit();HK.run('newGame');
 }
 const dayId=()=>G.year*1000+G.season*100+G.day;
 function count(id){let n=0;for(let i=0;i<P.invSize;i++){const s=P.inv[i];if(s&&s.id===id)n+=s.n;}return n;}
@@ -834,6 +873,8 @@ function harvest(k,c){const C=CROPS[c.c];if(!canAdd(c.c)){toast('Rucksack voll!'
 function pickForage(k,o){if(!canAdd(o.id)){toast('Rucksack voll!');return;}objects.delete(k);add(o.id,1);sfx('pick');}
 function interact(tt){
  if(P.busy||P.cd>0)return;tt=tt||target();const{x,y}=tt;faceTo(x,y);
+ if(petAt(x,y)){petPet();return;}
+ for(const h of HK.interact||[])if(h(x,y))return;
  const n=npcAt(x,y);if(n){talk(n);return;}
  const k=K(x,y),o=objects.get(k),c=onFarm()?crops.get(k):null;
  if(o&&o.t==='ladder'){enterMine(M.floor+1);return;}
@@ -884,12 +925,12 @@ function genMine(f){
 function transition(fn){state='trans';$('fade').classList.add('on');setTimeout(()=>{fn();$('fade').classList.remove('on');state='play';hudKey='';},380);}
 function enterMine(f){if(state!=='play')return;FI=null;P.busy=false;transition(()=>{
  if(onFarm())FARM={buildings,groundCv,npcs};
- M=genMine(f);scene='mine';W=M.w;H=M.h;ground=M.g;bmap=M.b;objects=M.objs;buildings=[];groundCv=M.cv;npcs=M.npcs;
+ M=genMine(f);scene='mine';pet.vis=false;W=M.w;H=M.h;ground=M.g;bmap=M.b;objects=M.objs;buildings=[];groundCv=M.cv;npcs=M.npcs;
  P.x=(M.sx+.5)*T;P.y=(M.sy+2)*T-2;P.dir=0;P.goal=null;
  const first=!G.mineMax;G.mineMax=Math.max(G.mineMax||0,f);toast('Mine · Ebene '+f+(f%5===0?' · Aufzug freigeschaltet':''));
  if(first&&!count('sword')){add('sword',1,true);say('Alter Stollen',['An der Wand lehnt ein Schwert mit einem Zettel daran …','»Für Notfälle. Pass auf die Schleime auf! Mit der Spitzhacke findest du unter den Steinen Leitern nach unten. Bruno«','Tipp: Wähle das Schwert in der Werkzeugleiste und greife mit Benutzen an. Essen heilt dich.']);}});}
 function leaveMine(instant){const f=()=>{if(onFarm()||!FARM)return;scene='farm';W=64;H=48;ground=farmGround;bmap=farmBmap;objects=farmObjects;buildings=FARM.buildings;groundCv=FARM.groundCv;npcs=FARM.npcs;M=null;FARM=null;
- P.x=25.5*T;P.y=5*T-2;P.dir=0;P.goal=null;if(groundX!==X)buildGround();};if(instant)f();else transition(f);}
+ P.x=25.5*T;P.y=5*T-2;P.dir=0;P.goal=null;if(groundX!==X)buildGround();petPlace();};if(instant)f();else transition(f);}
 function mineMenu(){const lv=[1];for(let f=5;f<=G.mineMax;f+=5)lv.push(f);
  $('askbox').innerHTML='<h2>Alter Stollen</h2><p style="margin:4px 0 14px">Der Förderkorb bringt dich zu jeder Ebene, die du in Fünferschritten erreicht hast.</p><div class="row" style="justify-content:center">'+lv.map(f=>'<button class="btn" data-floor="'+f+'">Ebene '+f+'</button>').join('')+'</div><div class="row end"><button class="btn" data-close>Abbrechen</button></div>';openM('m-ask');}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-floor]');if(b){closeM();enterMine(+b.dataset.floor);}});
@@ -955,7 +996,7 @@ function endDay(out){
  for(const[k,o]of objects)if(o.t==='sprinkler'||o.t==='qsprinkler'){const[x,y]=k.split(',').map(Number);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(!a&&!b||(o.t==='sprinkler'&&a&&b))continue;const s=soil.get(K(x+a,y+b));if(s)s.w=true;}}
  spawnForage(rnd(3,6));spawnDebris(G.season===3?2:rnd(3,6));
  P.energy=out?Math.floor(P.maxE*.55):late>=1440?Math.floor(P.maxE*.8):P.maxE;P.hp=out?Math.round(P.maxHp*.6):P.maxHp;P.iv=0;
- G.time=360;tickAcc=0;Object.assign(P,{x:10.5*T,y:9*T-2,dir:0,goal:null});spawnNPCs();
+ G.time=360;tickAcc=0;Object.assign(P,{x:10.5*T,y:9*T-2,dir:0,goal:null});spawnNPCs();petPlace();HK.run('endDay');
  const ok=save();
  return{sold,earned,out,lost,old,newSeason,ok};
 }
@@ -975,14 +1016,14 @@ const dateStr=()=>WD[(G.day-1)%7]+', '+G.day+'. '+SEAS[G.season]+', Jahr '+G.yea
 const timeStr=t=>{let h=Math.floor(t/60)%24,m=t%60;return h+':'+(m<10?'0':'')+m;};
 
 /* ---------- Speichern ---------- */
-function save(){try{localStorage.setItem(SK,JSON.stringify({v:1,G,P:{gold:P.gold,energy:P.energy,maxE:P.maxE,inv:P.inv,invSize:P.invSize,can:P.can,canMax:P.canMax,sel:P.sel,hp:P.hp,maxHp:P.maxHp},obj:[...farmObjects],soil:[...soil],crops:[...crops]}));return true;}catch(e){return false;}}
-function hasSave(){try{return !!localStorage.getItem(SK);}catch(e){return false;}}
-function load(){try{const d=JSON.parse(localStorage.getItem(SK));if(!d||d.v!==1)return false;
- leaveMine(true);G=d.G;for(const nd of NPCDEF)G.f[nd.id]=G.f[nd.id]||0;G.mineMax=G.mineMax||0;G.gemsFound=G.gemsFound||{};G.fishFound=G.fishFound||{};G.mineChest=G.mineChest||0;Object.assign(P,{hp:100,maxHp:100},d.P,{x:10.5*T,y:9*T-2,dir:0,busy:false,cd:0,swing:0,goal:null,iv:0});G.time=360;
+function save(){if(!G)return false;try{localStorage.setItem(slotKey(slot),JSON.stringify({v:1,G,P:{gold:P.gold,energy:P.energy,maxE:P.maxE,inv:P.inv,invSize:P.invSize,can:P.can,canMax:P.canMax,sel:P.sel,hp:P.hp,maxHp:P.maxHp},obj:[...farmObjects],soil:[...soil],crops:[...crops]}));return true;}catch(e){return false;}}
+function hasSave(i=slot){try{return !!localStorage.getItem(slotKey(i));}catch(e){return false;}}
+function load(i=slot){try{const d=JSON.parse(localStorage.getItem(slotKey(i)));if(!d||d.v!==1)return false;slot=i;
+ leaveMine(true);G=d.G;for(const nd of NPCDEF)G.f[nd.id]=G.f[nd.id]||0;G.mineMax=G.mineMax||0;G.gemsFound=G.gemsFound||{};G.fishFound=G.fishFound||{};G.mineChest=G.mineChest||0;G.look=G.look||defLook();G.name=G.name||'';G.farm=G.farm||'Kleeblatt-Hof';G.pet=G.pet||{type:'hund',col:0,name:'Bello',love:0};G.unlock=G.unlock||{};Object.assign(P,{hp:100,maxHp:100},d.P,{x:10.5*T,y:9*T-2,dir:0,busy:false,cd:0,swing:0,goal:null,iv:0});G.time=360;
  setupWorld();objects.clear();for(const[k,v]of d.obj)objects.set(k,v);soil.clear();for(const[k,v]of d.soil)soil.set(k,v);crops.clear();for(const[k,v]of d.crops)crops.set(k,v);
  for(const b of buildings){for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++){objects.delete(K(x,y));soil.delete(K(x,y));crops.delete(K(x,y));}}
  for(let y=4;y<=6;y++){objects.delete(K(25,y));soil.delete(K(25,y));crops.delete(K(25,y));}
- syncUpg();buildGround();spawnNPCs();refreshBar();FI=null;return true;}catch(e){return false;}}
+ syncUpg();buildGround();spawnNPCs();refreshBar();FI=null;pFrames=charFrames(playerCol());petInit();HK.run('load');return true;}catch(e){console.error(e);return false;}}
 
 /* ---------- Ton ---------- */
 let AC=null,mute=false;
@@ -1102,11 +1143,12 @@ document.addEventListener('mousemove',e=>{const tip=$('tip');const el=e.target.c
 /* ---------- Eingabe ---------- */
 const keys={};
 addEventListener('keydown',e=>{
+ if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
  const k=e.key.toLowerCase();
  if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k))e.preventDefault();
  if(DQ){if(!e.repeat&&(k==='e'||k===' '||k==='enter'||k==='escape'))nextLine();return;}
  if(modalOn()){
-  if($('m-nw').classList.contains('on')){if(k==='escape')$('m-nw').classList.remove('on');return;}
+  for(const id of['m-lock','m-gate','m-backup','m-create','m-parent','m-nw','m-slots'])if($(id).classList.contains('on')){if(k==='escape'&&id!=='m-lock')offTop(id);return;}
   if($('m-sum').classList.contains('on')){if(k==='enter'||k===' '||k==='escape'||k==='e')endNight();return;}
   if(state==='title'&&!$('m-help').classList.contains('on'))return;
   if($('m-gem').classList.contains('on')&&(k==='escape'||k==='enter'||k===' '||k==='e')){closeM();if(gemQ.length)nextGem();return;}
@@ -1146,7 +1188,7 @@ tbtn('tA',()=>{if(FI)fishPress();else useTool();});
 tbtn('tE',()=>{if(FI)fishPress();else interact();});
 tbtn('tI',openInv);tbtn('tF',gift);tbtn('tM',()=>openM('m-menu'));
 const tileAt=(sx,sy)=>({x:Math.floor((sx+camX)/S/T),y:Math.floor((sy+camY)/S/T)});
-function canInteract(x,y){const cx=(x+.5)*T,cy=(y+.5)*T;if(npcs.some(n=>n.vis&&Math.hypot(n.x-cx,(n.y-6)-cy)<15))return true;
+function canInteract(x,y){if(petAt(x,y))return true;for(const h of HK.canInteract||[])if(h(x,y))return true;const cx=(x+.5)*T,cy=(y+.5)*T;if(npcs.some(n=>n.vis&&Math.hypot(n.x-cx,(n.y-6)-cy)<15))return true;
  const k=K(x,y),o=objects.get(k),c=onFarm()?crops.get(k):null;if(o&&['ladder','up','chest','reuse'].includes(o.t))return true;if(xdAt(x,y)){const sl=P.inv[P.sel];return !(xmap.get(K(x,y)).d.t==='snowman'&&sl&&sl.id==='pick');}if(c&&!c.dead&&c.d>=CROPS[c.c].days)return true;if(o&&(o.t==='forage'||o.t==='bin'))return true;
  const b=bAt(x,y);return !!(b&&b.door&&b.door.x===x&&b.door.y===y);}
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;e.preventDefault();enableTouch();
@@ -1156,27 +1198,17 @@ cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;e.preven
  else{P.goal={x:(e.clientX+camX)/S,y:Math.max(T,(e.clientY+camY)/S+6)};}});
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
 function toggleMute(){mute=!mute;$('b-mute').textContent='Ton: '+(mute?'aus':'an');toast(mute?'Ton aus':'Ton an');}
-function saveInfo(){try{const d=JSON.parse(localStorage.getItem(SK));return d&&d.G?WD[(d.G.day-1)%7]+', '+d.G.day+'. '+SEAS[d.G.season]+', Jahr '+d.G.year+' · '+(d.P&&d.P.gold||0).toLocaleString('de-DE')+' g':'';}catch(e){return '';}}
-function nwStep(n){const b=$('nwbox');
- if(n===1)b.innerHTML='<h2>Achtung!</h2><p style="margin:6px 0">Du hast schon einen Spielstand:<br><b style="font-weight:400;color:#8a1a3a">'+saveInfo()+'</b></p><p style="margin:6px 0 14px">Mit „Weiterspielen“ machst du genau dort weiter, wo du aufgehört hast. Möchtest du wirklich ein ganz neues Spiel beginnen?</p><div class="row" style="justify-content:center"><button class="btn" id="nw-cont">Weiterspielen</button><button class="btn" id="nw-new">Neues Spiel</button></div><div class="row end"><button class="btn" id="nw-x">Abbrechen</button></div>';
- else b.innerHTML='<h2>Bist du ganz sicher?</h2><p style="margin:6px 0 14px">Bei einem neuen Spiel gehen dein Hof, dein Gold, deine Freundschaften und alle Sammlungen verloren. Der alte Spielstand wird überschrieben, sobald du zum ersten Mal schlafen gehst oder speicherst.</p><div class="row" style="justify-content:center"><button class="btn" id="nw-no">Nein, zurück</button><button class="btn" id="nw-yes" style="background:#a02a1a;border-color:#5a1010">Ja, neu anfangen</button></div>';
- $('m-nw').classList.add('on');setTimeout(()=>{const f=$('nw-cont')||$('nw-no');if(f)f.focus();},50);}
-$('nwbox').addEventListener('click',e=>{const id=e.target.id,hide=()=>$('m-nw').classList.remove('on');
- if(id==='nw-cont'){hide();$('b-cont').click();}else if(id==='nw-new')nwStep(2);else if(id==='nw-x'||id==='nw-no')hide();else if(id==='nw-yes'){hide();startNew();}});
-$('b-new').onclick=()=>{if(hasSave())nwStep(1);else startNew();};
-function startNew(){resetPlayTime();newGame();closeM();document.body.classList.remove('intitle');$('title').classList.remove('on');state='play';hudKey='';sfx('coin');
- say('Ein Brief',['Ein Brief steckt in der Tür deines neuen Zuhauses …','»Mein liebes Patenkind, der Kleeblatt-Hof gehört jetzt dir. Die Felder sind verwildert, aber der Boden ist gut. Mach etwas Schönes daraus. Deine Tante Hedwig«','Tipp: Hacke den Boden auf, pflanze die Radieschen-Samen und gieße sie jeden Tag. Leg die Ernte in die Versandkiste neben dem Haus. H zeigt die Steuerung.']);}
-$('b-cont').onclick=()=>{if(load()){resetPlayTime();closeM();document.body.classList.remove('intitle');$('title').classList.remove('on');state='play';hudKey='';toast('Willkommen zurück! '+dateStr());}else toast('Kein Spielstand gefunden.');};
+/*TITLE_LOGIC*/
 $('b-help').onclick=()=>{state='helpTitle';openM('m-help');};
 $('b-help2').onclick=()=>openM('m-help');
 $('b-save').onclick=()=>{toast(save()?'Spiel gespeichert (Felder, Inventar, Datum).':'Speichern nicht möglich.');closeM();};
 $('b-mute').onclick=toggleMute;
 function applyTheme(){document.body.classList.toggle('xmas',X);for(const id of['b-xmas1','b-xmas2'])$(id).textContent='Weihnachts-Design: '+(X?'an':'aus');
- pFrames=charFrames(X?SANTA:PLAYERCOL);for(const n of(FARM?FARM.npcs:npcs))n.fr=charFrames(npcCol(n.def));
+ pFrames=charFrames(playerCol());for(const n of(FARM?FARM.npcs:npcs))n.fr=charFrames(npcCol(n.def));
  for(const b of(FARM?FARM.buildings:buildings))b.spr=null;if(onFarm()&&G)buildGround();drops=[];}
 function toggleXmas(){X=!X;try{localStorage.setItem('kleeblatt-hof-xmas',X?'1':'0');}catch(e){}applyTheme();sfx('bell');toast(X?'Weihnachts-Design an. Frohe Weihnachten!':'Weihnachts-Design aus.');}
 $('b-xmas1').onclick=toggleXmas;$('b-xmas2').onclick=toggleXmas;
-$('b-quit').onclick=()=>{save();closeM();leaveMine(true);state='title';document.body.classList.add('intitle');openM('title');$('b-cont').disabled=!hasSave();};
+$('b-quit').onclick=()=>{save();closeM();leaveMine(true);HK.run('toTitle');state='title';document.body.classList.add('intitle');openM('title');updTitleBtns();};
 
 /* ---------- Update ---------- */
 function update(dt){
@@ -1192,7 +1224,7 @@ function update(dt){
   if(P.goal){if(Math.hypot(P.x-ox,P.y-oy)<sp*.3){P.goal.st=(P.goal.st||0)+dt;if(P.goal.st>.25)P.goal=null;}else P.goal.st=0;}
   P.dir=Math.abs(mx)>Math.abs(my)?(mx<0?2:3):(my<0?1:0);P.anim+=dt*9;}
  if(!DQ){updTime(dt);for(const n of npcs)updNPC(n,dt);if(M&&state==='play')updMons(dt);}
- updFish(dt);
+ updFish(dt);updPet(dt);for(const h of HK.update||[])h(dt);
  for(let i=pops.length-1;i>=0;i--){pops[i].t-=dt;pops[i].y-=dt*14;if(pops[i].t<=0)pops.splice(i,1);}
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t-=dt;p.vy+=(p.gr??200)*dt;p.vx*=p.gr===120?Math.pow(.4,dt):1;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.t<=0)parts.splice(i,1);}
  updHUD();
@@ -1260,6 +1292,8 @@ function render(dt){
  for(const b of buildings)if((b.x+b.w)*T>cx-T&&b.x*T<cx+vw+T&&(b.y+b.h)*T>cy-T&&(b.y-1)*T<cy+vh+T)list.push([(b.y+b.h)*T,2,b]);
  for(const n of npcs)if(n.vis)list.push([n.y,3,n]);
  if(state!=='title')list.push([P.y,4]);
+ if(pet.vis&&state!=='title')list.push([pet.y,7]);
+ for(const h of HK.drawList||[])h(list,cx,cy,vw,vh);
  list.sort((a,b)=>a[0]-b[0]);
  for(const e of list){
   if(e[1]===0)drawObj(e[2],e[3],e[4],dt);
@@ -1271,6 +1305,8 @@ function render(dt){
    if(m.k==='bat'){const f=Math.floor(m.anim*8)%2;ctx.drawImage(spr('bat'+f,()=>batSprite(f)),m.x-8,m.y-22+Math.sin(m.anim*4)*2);}
    else{const f=m.hop>0?1:0,b=m.hop>0?-Math.sin((.35-m.hop)/.35*Math.PI)*5:0;ctx.drawImage(spr('sl'+m.k+f,()=>slimeSprite(m.col,f)),m.x-8,m.y-15+b);}
    ctx.globalAlpha=1;if(m.hp<m.max){R(ctx,'#1a1010',m.x-7,m.y-(m.k==='bat'?26:19),14,2);R(ctx,'#e04040',m.x-7,m.y-(m.k==='bat'?26:19),14*m.hp/m.max,2);}}
+  else if(e[1]===7)drawPet();
+  else if(e[1]>=10){const f=HK.draw&&HK.draw[e[1]];if(f)f(e);}
   else drawPlayer();
  }
  if(state==='play'&&!modalOn()&&!FI&&!DQ){const t=target();ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=1/S*2;ctx.strokeRect(t.x*T+.5,t.y*T+.5,T-1,T-1);}
@@ -1300,15 +1336,191 @@ function render(dt){
   ctx.fillStyle='#c9a46a';ctx.fillRect(x,y,w,h);ctx.fillStyle='#5cc04a';ctx.fillRect(x+FI.z*w,y,FI.zw*w,h);ctx.fillStyle='#3b2412';ctx.fillRect(x+FI.nd*w-2,y-6,4,h+12);}
 }
 let last=performance.now();
-let playMs=0,ptShown={},ptPend=0,hiddenAt=0;
-function resetPlayTime(){playMs=0;ptShown={};ptPend=0;}
+let playMs=0,ptShown={},ptPend=0,hiddenAt=0,limitExtra=0,lockOn=false,ptSaveT=0,titleIdle=0;
+function resetPlayTime(){playMs=0;ptShown={};ptPend=0;limitExtra=0;}
+try{const pt=JSON.parse(localStorage.getItem('kleeblatt-hof-playtime')||'null');if(pt&&Date.now()-pt.t<10*60000){playMs=pt.ms||0;ptShown=pt.shown||{};limitExtra=pt.extra||0;}}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>10*60000)resetPlayTime();});
-function tickPlayTime(real){if(state==='title'||state==='helpTitle'||document.hidden)return;playMs+=real*1000;
- for(const m of[15,30,45])if(playMs>=m*60000&&!ptShown[m]){ptShown[m]=1;ptPend=m;}
+function tickPlayTime(real){if(document.hidden)return;if(state==='title'||state==='helpTitle'){titleIdle+=real;if(titleIdle>600){titleIdle=0;resetPlayTime();}return;}titleIdle=0;playMs+=real*1000;
+ if((ptSaveT+=real)>5){ptSaveT=0;try{localStorage.setItem('kleeblatt-hof-playtime',JSON.stringify({ms:playMs,t:Date.now(),shown:ptShown,extra:limitExtra}));}catch(e){}}
+ if(SET.limit>0&&!lockOn&&playMs>=(SET.limit+limitExtra)*60000){showLock();return;}
+ for(const m of remindList())if(playMs>=m*60000&&!ptShown[m]){ptShown[m]=1;ptPend=m;}
  if(ptPend&&state==='play'&&!modalOn()&&!DQ){const m=ptPend;ptPend=0;FI=null;P.busy=false;$('pt-min').textContent=m;$('pt-txt').textContent='Du hast schon '+m+' Minuten gespielt.';openM('m-time');sfx('bell');setTimeout(()=>$('b-ptok').focus(),50);}}
 function loop(now){const real=Math.min(1,Math.max(0,(now-last)/1000)),dt=Math.min(.05,real);last=now;try{tickPlayTime(real);}catch(e){}try{if(state==='play'&&!modalOn())update(dt);render(dt);}catch(err){console.error(err);}requestAnimationFrame(loop);}
-window.KH={setPlayMin:m=>{playMs=m*60000-500;},get G(){return G},P,crops,soil,get objects(){return objects},get M(){return M},enterMine,leaveMine,hurt,get npcs(){return npcs},endDay,showSummary,openShop,castRod,fishPress,get FI(){return FI},interact,useTool,talk};
-newGame();applyTheme();state='title';$('b-cont').disabled=!hasSave();
+
+/* ---------- Hooks ---------- */
+const HK={};HK.on=(n,f)=>(HK[n]=HK[n]||[]).push(f);HK.run=(n,...a)=>{for(const f of HK[n]||[])f(...a);};HK.draw={};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const onTop=id=>$(id).classList.add('on'),offTop=id=>$(id).classList.remove('on');
+
+/* ---------- Figur ---------- */
+const SKIN=['#f6d2b4','#f2c79e','#d9a57a','#b07a52','#7a4e30'];
+const HAIRC=['#2a1a10','#6b3e1e','#a0522d','#d8a040','#f0d070','#c8302a','#8a5ac8','#e8e8e8'];
+const SHIRTC=['#3f8fd0','#d04040','#3a9a4a','#f0c040','#8a5ac8','#f08a24','#f4f4f4','#3a3a4a'];
+const PANTSC=['#5a4632','#2f4f8f','#3a3a3a','#7a3a2a','#2f6a4a','#c8b080'];
+const STYLES=[['kurz','Kurz'],['lang','Lang'],['dutt','Dutt'],['zoepfe','Zöpfe'],['locken','Locken'],['stachel','Stachelig']];
+const HATS=[['keine','Keine'],['kappe','Kappe'],['stroh','Strohhut'],['muetze','Mütze'],['krone','Krone']];
+const defLook=()=>({skin:1,hair:1,style:'kurz',shirt:0,pants:0,hat:'kappe'});
+function lookCol(l){l=l||defLook();const c={skin:SKIN[l.skin]||SKIN[1],hair:HAIRC[l.hair]||HAIRC[1],shirt:SHIRTC[l.shirt]||SHIRTC[0],pants:PANTSC[l.pants]||PANTSC[0],shoe:'#3a2614'};
+ if(l.style==='lang')c.long=1;if(l.style==='dutt')c.bun=1;if(l.style==='zoepfe')c.tails=1;if(l.style==='locken')c.curly=1;if(l.style==='stachel')c.spiky=1;
+ if(l.hat==='kappe')c.cap='#d0402a';if(l.hat==='stroh')c.straw=1;if(l.hat==='muetze')c.beanie=SHIRTC[((l.shirt||0)+3)%8];if(l.hat==='krone')c.crown=1;return c;}
+function playerCol(){const l=G&&G.look||defLook();return X?{...SANTA,skin:SKIN[l.skin]||SKIN[1]}:lookCol(l);}
+
+/* ---------- Haustier ---------- */
+const PETC={hund:['#a8743a','#3a302a','#ece2d0'],katze:['#e8903a','#8a8a92','#2a2a2e']};
+function drawPetSpr(g,type,col,d,f){const c=PETC[type][col]||PETC[type][0],dk=shade(c,-45),lt=shade(c,45),dog=type==='hund',st=f===1?1:f===2?-1:0,pink='#f0a0b0',eye=dog?'#141414':'#4ab04a',spots=dog&&col===2;
+ if(f===3){O(g,c,8,11.5,3.4,3.6);O(g,lt,8,12,1.8,2.2);R(g,dk,5,14,2,1);R(g,dk,9,14,2,1);O(g,c,8,6,3.6,3.2);
+  if(dog){R(g,dk,3,4,2,5);R(g,dk,11,4,2,5);R(g,lt,7,7,2,2);R(g,'#141414',7,7,2,1);R(g,'#e06070',7,9,2,1);R(g,c,12,13,3,1);}
+  else{R(g,c,4,2,2,2);R(g,c,10,2,2,2);R(g,pink,5,3,1,1);R(g,pink,10,3,1,1);R(g,pink,7,8,2,1);L(g,c,12,14,14,10,1);}
+  R(g,eye,6,6,1,1);R(g,eye,9,6,1,1);if(spots){R(g,'#a8743a',4,10,2,2);R(g,'#a8743a',9,4,2,2);}return;}
+ if(d>=2){const lf=d===2,hx=lf?4:12;
+  for(const[lx,o]of[[5,st],[7,-st],[9,st],[11,-st]])R(g,dk,lx,12,1,o>0?2:3);
+  if(dog)L(g,c,lf?13:3,9,lf?15:1,6+(f?1:0),1);else{L(g,c,lf?13:3,10,lf?14:2,4,1);R(g,c,lf?14:1,3,1,1);}
+  O(g,c,8,10,4.6,2.6);O(g,lt,8,11,3,1);O(g,c,hx,7,2.8,2.6);
+  if(dog){R(g,c,lf?1:13,8,3,2);R(g,'#141414',lf?1:14,8,1,1);R(g,dk,lf?5:10,5,2,4);}
+  else{R(g,c,hx-2,4,1,2);R(g,c,hx+1,4,1,2);R(g,pink,lf?hx-2:hx+1,5,1,1);R(g,pink,lf?2:13,8,1,1);}
+  R(g,eye,lf?hx-1:hx+1,6,1,1);if(spots)R(g,'#a8743a',7,9,3,2);return;}
+ R(g,dk,5,12+(st>0?0:1),2,3);R(g,dk,9,12+(st<0?0:1),2,3);O(g,c,8,10,3.8,3.2);
+ if(d===0){O(g,lt,8,11,2,1.6);O(g,c,8,6,3.6,3.2);
+  if(dog){R(g,dk,3,4,2,5);R(g,dk,11,4,2,5);R(g,lt,7,7,2,2);R(g,'#141414',7,7,2,1);}else{R(g,c,4,2,2,2);R(g,c,10,2,2,2);R(g,pink,5,3,1,1);R(g,pink,10,3,1,1);R(g,pink,7,8,2,1);}
+  R(g,eye,6,6,1,1);R(g,eye,9,6,1,1);if(spots)R(g,'#a8743a',9,4,2,2);}
+ else{O(g,c,8,6,3.4,3);if(dog){R(g,dk,3,4,2,4);R(g,dk,11,4,2,4);R(g,lt,8+st,10,1,4);}else{R(g,c,4,2,2,2);R(g,c,10,2,2,2);L(g,lt,8,11,8+st*2,15,1);}if(spots)R(g,'#a8743a',5,9,3,2);}
+}
+const pet={x:0,y:0,dir:0,anim:0,moving:false,sitT:0,vis:false,stuck:0,fr:null};
+function petFramesBuild(){const p=G&&G.pet;if(!p)return;pet.fr=[];for(let d=0;d<4;d++){pet.fr[d]=[];for(let f=0;f<4;f++)pet.fr[d][f]=mk(16,16,g=>drawPetSpr(g,p.type,p.col,d,f));}}
+function petInit(){petFramesBuild();petPlace();}
+function petStand(x,y){for(const[a,b]of[[-3,-3],[3,-3],[-3,-.5],[3,-.5]])if(solidAt(Math.floor((x+a)/T),Math.floor((y+b)/T)))return false;return true;}
+function petPlace(){if(!G||!G.pet||scene==='mine'){pet.vis=false;return;}pet.vis=true;pet.sitT=0;for(const[a,b]of[[-14,4],[14,4],[0,12],[0,-12]])if(petStand(P.x+a,P.y+b)){pet.x=P.x+a;pet.y=P.y+b;return;}pet.x=P.x;pet.y=P.y;}
+function updPet(dt){if(!pet.vis)return;const dx=P.x-pet.x,dy=P.y-pet.y,d=Math.hypot(dx,dy);pet.moving=false;
+ if(d>220){petPlace();return;}
+ if(d>24){const sp=(d>60?115:84)*dt,mx=dx/d*sp,my=dy/d*sp,ox=pet.x,oy=pet.y;if(petStand(pet.x+mx,pet.y))pet.x+=mx;if(petStand(pet.x,pet.y+my))pet.y+=my;
+  if(Math.hypot(pet.x-ox,pet.y-oy)<sp*.3){pet.stuck+=dt;if(pet.stuck>1.2){pet.stuck=0;pet.x=P.x;pet.y=P.y;}}else pet.stuck=0;
+  pet.moving=true;pet.sitT=0;pet.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0);pet.anim+=dt*10;}
+ else pet.sitT+=dt;}
+const petAt=(x,y)=>pet.vis&&Math.hypot(pet.x-(x+.5)*T,(pet.y-5)-(y+.5)*T)<13;
+function petPet(){const p=G.pet;pet.sitT=0;if(p.day!==dayId()){p.day=dayId();p.love=Math.min(1000,(p.love||0)+10);G.petDays=(G.petDays||0)+1;}
+ pops.push({x:pet.x,y:pet.y-18,t:1.2,text:'♥',col:'#ff6a8a'});sfx('pick');P.cd=.3;
+ toast(p.type==='hund'?pick([p.name+' wedelt begeistert mit dem Schwanz!',p.name+' schleckt dir über die Hand.',p.name+' bellt fröhlich: Wuff!']):pick([p.name+' schnurrt zufrieden.',p.name+' reibt den Kopf an deinem Bein.',p.name+' blinzelt dich langsam an. Das heißt bei Katzen: Ich vertraue dir!']));HK.run('petPet');}
+function drawPet(){if(!pet.fr)return;ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(pet.x,pet.y-1,5,1.8,0,0,7);ctx.fill();
+ const f=pet.moving?[0,1,0,2][Math.floor(pet.anim)%4]:(pet.sitT>2.5?3:0),d=f===3?0:pet.dir;ctx.drawImage(pet.fr[d][f],Math.round(pet.x-8),Math.round(pet.y-15));}
+HK.on('endDay',()=>{if(G.pet&&G.day>1||G.year>1)setTimeout(()=>{if(G&&G.pet&&state==='play')toast(G.pet.name+(G.pet.type==='hund'?' springt fröhlich um dich herum: Guten Morgen!':' streckt sich und miaut: Guten Morgen!'));},1400);});
+
+/* ---------- Spielstände ---------- */
+const lastSlot=()=>{try{return +localStorage.getItem('kleeblatt-hof-last')||1;}catch(e){return 1;}};
+const setLast=i=>{try{localStorage.setItem('kleeblatt-hof-last',String(i));}catch(e){}};
+function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i))||'null');}catch(e){return null;}}
+function updTitleBtns(){$('b-cont').disabled=![1,2,3].some(i=>hasSave(i));}
+const prevCache={};
+function charPreview(look){const k=JSON.stringify(look||{});if(!prevCache[k]){const fr=charFrames(lookCol(look));prevCache[k]=fr[0][0].toDataURL();}return prevCache[k];}
+function saveInfo(i){const d=readSlot(i);return d&&d.G?(d.G.name?esc(d.G.name)+' · ':'')+WD[(d.G.day-1)%7]+', '+d.G.day+'. '+SEAS[d.G.season]+', Jahr '+d.G.year+' · '+((d.P&&d.P.gold)||0).toLocaleString('de-DE')+' g':'';}
+let slotMode='new';
+function renderSlots(){let h='<h2>'+(slotMode==='new'?'Neues Spiel: Wähle einen Platz':'Spielstände')+'</h2><div class="slots">';
+ for(let i=1;i<=3;i++){const d=readSlot(i);
+  if(d&&d.G){const g=d.G;h+='<div class="slotc"><img alt="" src="'+charPreview(g.look||defLook())+'"><div class="si"><b>'+esc(g.name||('Spielstand '+i))+'</b><span>'+esc(g.farm||'Kleeblatt-Hof')+'</span><span class="hint">'+WD[(g.day-1)%7]+', '+g.day+'. '+SEAS[g.season]+', Jahr '+g.year+' · '+((d.P&&d.P.gold)||0).toLocaleString('de-DE')+' g</span></div><div class="sb"><button class="btn" data-sl="play" data-i="'+i+'">Spielen</button><button class="btn" data-sl="new" data-i="'+i+'">Neu beginnen</button><button class="btn" data-sl="exp" data-i="'+i+'">Sichern</button><button class="btn" data-sl="imp" data-i="'+i+'">Code laden</button><button class="btn" data-sl="del" data-i="'+i+'">Löschen</button></div></div>';}
+  else h+='<div class="slotc"><div class="si"><b>Platz '+i+'</b><span class="hint">frei</span></div><div class="sb"><button class="btn" data-sl="create" data-i="'+i+'">Neues Spiel</button><button class="btn" data-sl="imp" data-i="'+i+'">Code laden</button></div></div>';}
+ h+='</div><div class="row end"><button class="btn" data-sl="x">Zurück</button></div>';$('slotbox').innerHTML=h;onTop('m-slots');}
+$('slotbox').addEventListener('click',e=>{const b=e.target.closest('[data-sl]');if(!b)return;const a=b.dataset.sl,i=+b.dataset.i;
+ if(a==='x')offTop('m-slots');else if(a==='play'){offTop('m-slots');playSlot(i);}else if(a==='create')openCreator('new',i);
+ else if(a==='new')nwStep(1,i,'new');else if(a==='del')nwStep(1,i,'del');else if(a==='imp')openBackup('imp',i);else if(a==='exp')openBackup('exp',i);});
+let nwSlot=1,nwKind='new';
+function nwStep(n,i,kind){if(i)nwSlot=i;if(kind)nwKind=kind;const b=$('nwbox'),del=nwKind==='del';
+ if(n===1)b.innerHTML='<h2>Achtung!</h2><p style="margin:6px 0">Auf Platz '+nwSlot+' ist schon ein Spielstand:<br><b style="font-weight:400;color:#8a1a3a">'+saveInfo(nwSlot)+'</b></p><p style="margin:6px 0 14px">'+(del?'Möchtest du diesen Spielstand wirklich löschen?':'Mit „Weiterspielen“ machst du genau dort weiter, wo du aufgehört hast. Möchtest du wirklich ein ganz neues Spiel beginnen?')+'</p><div class="row" style="justify-content:center"><button class="btn" id="nw-cont">Weiterspielen</button><button class="btn" id="nw-new">'+(del?'Löschen':'Neues Spiel')+'</button></div><div class="row end"><button class="btn" id="nw-x">Abbrechen</button></div>';
+ else b.innerHTML='<h2>Bist du ganz sicher?</h2><p style="margin:6px 0 14px">'+(del?'Der Spielstand wird für immer gelöscht. Das kann man nicht rückgängig machen.':'Bei einem neuen Spiel gehen auf diesem Platz dein Hof, dein Gold, deine Freundschaften und alle Sammlungen verloren. Der alte Spielstand wird überschrieben.')+'</p><div class="row" style="justify-content:center"><button class="btn" id="nw-no">Nein, zurück</button><button class="btn" id="nw-yes" style="background:#a02a1a;border-color:#5a1010">'+(del?'Ja, löschen':'Ja, neu anfangen')+'</button></div>';
+ onTop('m-nw');setTimeout(()=>{const f=$('nw-cont')||$('nw-no');if(f)f.focus();},50);}
+$('nwbox').addEventListener('click',e=>{const id=e.target.id,hide=()=>offTop('m-nw');
+ if(id==='nw-cont'){hide();offTop('m-slots');playSlot(nwSlot);}else if(id==='nw-new')nwStep(2);else if(id==='nw-x'||id==='nw-no')hide();
+ else if(id==='nw-yes'){hide();if(nwKind==='del'){try{localStorage.removeItem(slotKey(nwSlot));}catch(_){}updTitleBtns();renderSlots();toast('Spielstand gelöscht.');}else openCreator('new',nwSlot);}});
+function enterGameUI(){closeM();for(const id of['m-slots','m-nw','m-create','m-backup'])offTop(id);document.body.classList.remove('intitle');$('title').classList.remove('on');state='play';hudKey='';}
+function playSlot(i){if(load(i)){setLast(i);enterGameUI();toast('Willkommen zurück'+(G.name?', '+G.name:'')+'! '+dateStr());}else toast('Spielstand konnte nicht geladen werden.');}
+function startNew(i,o){slot=i||slot;setLast(slot);newGame(o);enterGameUI();sfx('coin');save();updTitleBtns();
+ say('Ein Brief',['Ein Brief steckt in der Tür deines neuen Zuhauses …','»Hallo '+(G.name||'du')+'! Dein neuer Hof „'+G.farm+'“ gehört jetzt dir. Die Felder sind verwildert, aber der Boden ist gut. Mach etwas Schönes daraus, und pass gut auf '+G.pet.name+' auf! Deine Tante Hedwig«','Tipp: Hacke den Boden auf, pflanze die Radieschen-Samen und gieße sie jeden Tag. Leg die Ernte in die Versandkiste neben dem Haus. H zeigt die Steuerung.']);}
+$('b-new').onclick=()=>{slotMode='new';renderSlots();};
+$('b-slots').onclick=()=>{slotMode='manage';renderSlots();};
+$('b-cont').onclick=()=>{const i=lastSlot();if(hasSave(i))playSlot(i);else{slotMode='manage';renderSlots();}};
+
+/* ---------- Figur gestalten ---------- */
+let CR=null,crMode='new',crSlot=1,crTimer=0,crDir=0;
+function openCreator(mode,i){crMode=mode;crSlot=i||slot;const g=mode==='edit'&&G?G:null;
+ CR={name:g?g.name:'',farm:g?g.farm:'Kleeblatt-Hof',look:{...(g?g.look:defLook())},pet:{...(g?g.pet:{type:'hund',col:0,name:'Bello',love:0})}};
+ renderCreator();onTop('m-create');clearInterval(crTimer);crTimer=setInterval(()=>{if(!$('m-create').classList.contains('on')){clearInterval(crTimer);return;}crDir=(crDir+1)%4;drawCrPrev();},700);}
+const swr=(k,arr,cur)=>'<div class="sw">'+arr.map((c,i)=>'<button class="swb'+(i===cur?' on':'')+'" data-k="'+k+'" data-v="'+i+'" style="background:'+c+'" aria-label="Farbe '+(i+1)+'"></button>').join('')+'</div>';
+const opr=(k,arr,cur)=>'<div class="sw">'+arr.map(([v,n])=>'<button class="opt'+(v===cur?' on':'')+'" data-k="'+k+'" data-v="'+v+'">'+n+'</button>').join('')+'</div>';
+function renderCreator(){const L=CR.look,p=CR.pet,crown=G&&G.unlock&&G.unlock.krone&&crMode==='edit';
+ $('crbox').innerHTML='<h2>'+(crMode==='new'?'Gestalte deine Figur':'Figur &amp; Haustier')+'</h2><div class="crg"><div class="crp"><canvas id="cr-prev" width="64" height="96"></canvas><canvas id="cr-pet" width="48" height="48"></canvas></div><div class="crf">'
+ +'<label>Dein Name<input id="cr-name" maxlength="14" value="'+esc(CR.name)+'" placeholder="z. B. Mia"></label>'
+ +'<label>Name deines Hofs<input id="cr-farm" maxlength="18" value="'+esc(CR.farm)+'"></label>'
+ +'<div class="crl">Haut</div>'+swr('skin',SKIN,L.skin)+'<div class="crl">Haare</div>'+swr('hair',HAIRC,L.hair)+opr('style',STYLES,L.style)
+ +'<div class="crl">Oberteil</div>'+swr('shirt',SHIRTC,L.shirt)+'<div class="crl">Hose</div>'+swr('pants',PANTSC,L.pants)
+ +'<div class="crl">Kopfbedeckung</div>'+opr('hat',HATS.filter(h=>h[0]!=='krone'||crown||L.hat==='krone'),L.hat)
+ +'<div class="crl">Haustier</div>'+opr('ptype',[['hund','Hund'],['katze','Katze']],p.type)+swr('pcol',PETC[p.type],p.col)
+ +'<label>Name des Haustiers<input id="cr-pname" maxlength="12" value="'+esc(p.name)+'"></label>'
+ +'</div></div><div class="row end"><button class="btn" id="cr-x">Abbrechen</button><button class="btn" id="cr-ok">'+(crMode==='new'?'Los geht&#39;s!':'Speichern')+'</button></div>';
+ drawCrPrev();}
+function drawCrPrev(){const c=$('cr-prev');if(!c||!CR)return;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,64,96);g.drawImage(charFrames(lookCol(CR.look))[crDir][0],0,0,64,96);
+ const pc=$('cr-pet'),pg=pc.getContext('2d');pg.imageSmoothingEnabled=false;pg.clearRect(0,0,48,48);pg.drawImage(mk(16,16,gg=>drawPetSpr(gg,CR.pet.type,CR.pet.col,crDir,0)),0,0,48,48);}
+$('crbox').addEventListener('click',e=>{const b=e.target.closest('[data-k]');
+ if(b){CR.name=$('cr-name').value;CR.farm=$('cr-farm').value;CR.pet.name=$('cr-pname').value;const k=b.dataset.k,v=b.dataset.v;
+  if(k==='ptype'){if(['Bello','Minka',''].includes(CR.pet.name.trim()))CR.pet.name=v==='hund'?'Bello':'Minka';CR.pet.type=v;CR.pet.col=0;}else if(k==='pcol')CR.pet.col=+v;else if(k==='style'||k==='hat')CR.look[k]=v;else CR.look[k]=+v;renderCreator();return;}
+ if(e.target.id==='cr-x'){offTop('m-create');return;}
+ if(e.target.id==='cr-ok'){const name=$('cr-name').value.trim().slice(0,14),farm=$('cr-farm').value.trim().slice(0,18)||'Kleeblatt-Hof',pn=$('cr-pname').value.trim().slice(0,12)||(CR.pet.type==='hund'?'Bello':'Minka');
+  if(!name){const n=$('cr-name');n.placeholder='Bitte gib deinen Namen ein';n.focus();return;}
+  CR.pet.name=pn;
+  if(crMode==='new')startNew(crSlot,{name,farm,look:CR.look,pet:{...CR.pet,love:0}});
+  else{G.name=name;G.farm=farm;G.look=CR.look;G.pet={...CR.pet,love:G.pet.love||0,day:G.pet.day};pFrames=charFrames(playerCol());petFramesBuild();offTop('m-create');closeM();save();toast('Gespeichert. Schick siehst du aus!');}}});
+$('b-look').onclick=()=>{closeM();openCreator('edit');};
+
+/* ---------- Eltern-Bereich ---------- */
+let SET={remind:'std',limit:0,diff:'leicht'};try{Object.assign(SET,JSON.parse(localStorage.getItem('kleeblatt-hof-settings')||'{}'));}catch(e){}
+function saveSet(){try{localStorage.setItem('kleeblatt-hof-settings',JSON.stringify(SET));}catch(e){}}
+function remindList(){const r=SET.remind;if(r==='aus')return[];if(r==='std')return[15,30,45];const n=+r||15,a=[];for(let m=n;m<=300;m+=n)a.push(m);return a;}
+let gateFn=null,gateAns=0;
+function parentGate(fn){gateFn=fn;const a=rnd(12,19),b=rnd(3,9);gateAns=a*b;
+ $('gatebox').innerHTML='<h2>Eltern-Bereich</h2><p style="margin:4px 0">Bitte löse die Aufgabe:</p><p style="font-size:38px;margin:6px 0">'+a+' × '+b+' = ?</p><input id="gate-in" type="number" inputmode="numeric" autocomplete="off"><p class="hint" id="gate-msg" style="min-height:22px;margin:6px 0"></p><div class="row" style="justify-content:center"><button class="btn" id="gate-x">Abbrechen</button><button class="btn" id="gate-ok">Weiter</button></div>';
+ onTop('m-gate');setTimeout(()=>$('gate-in').focus(),60);}
+function gateCheck(){if(+$('gate-in').value===gateAns){offTop('m-gate');const f=gateFn;gateFn=null;if(f)f();}else{const m=$('gate-msg').textContent;parentGate(gateFn);$('gate-msg').textContent='Leider falsch. Neue Aufgabe:';}}
+$('gatebox').addEventListener('click',e=>{if(e.target.id==='gate-ok')gateCheck();if(e.target.id==='gate-x'){offTop('m-gate');gateFn=null;}});
+$('gatebox').addEventListener('keydown',e=>{if(e.key==='Enter')gateCheck();if(e.key==='Escape'){offTop('m-gate');gateFn=null;}});
+const selRow=(lbl,k,arr)=>'<label class="prow">'+lbl+'<select data-set="'+k+'">'+arr.map(([v,n])=>'<option value="'+v+'"'+(String(SET[k])===String(v)?' selected':'')+'>'+n+'</option>').join('')+'</select></label>';
+function renderParent(){$('parbox').innerHTML='<h2>Eltern-Bereich</h2><p class="hint" style="margin:0 0 6px">Gilt für alle Spielstände auf diesem Gerät.</p>'
+ +selRow('Spielzeit-Hinweise','remind',[['std','nach 15, 30 und 45 Minuten'],['10','alle 10 Minuten'],['20','alle 20 Minuten'],['30','alle 30 Minuten'],['aus','aus']])
+ +selRow('Spielzeit-Limit','limit',[[0,'kein Limit'],[20,'20 Minuten'],[30,'30 Minuten'],[45,'45 Minuten'],[60,'1 Stunde'],[90,'1,5 Stunden'],[120,'2 Stunden']])
+ +selRow('Rätsel der Königen','diff',[['leicht','Leicht: Plus und Minus bis 20'],['mittel','Mittel: bis 100 und kleines Einmaleins'],['schwer','Schwer: großes Einmaleins und Teilen']])
+ +'<p class="hint">Beim Limit sagt die Königen freundlich „Zeit für eine Pause!“ und das Spiel hält an. Verlängern geht nur mit der Eltern-Aufgabe. Die Spielzeit wird neu gezählt, wenn das Spiel mehr als 10 Minuten nicht offen war. Bisher gespielt: '+Math.floor(playMs/60000)+' Minuten.</p><div class="row end"><button class="btn" id="par-x">Fertig</button></div>';}
+function openParent(){parentGate(()=>{renderParent();onTop('m-parent');});}
+$('parbox').addEventListener('change',e=>{const el=e.target.closest('[data-set]');if(!el)return;const k=el.dataset.set;SET[k]=k==='limit'?+el.value:el.value;saveSet();});
+$('parbox').addEventListener('click',e=>{if(e.target.id==='par-x')offTop('m-parent');});
+$('b-parent1').onclick=openParent;$('b-parent2').onclick=openParent;
+function showLock(){lockOn=true;FI=null;P.busy=false;DQ=null;$('dlg').classList.remove('on');
+ $('lockbox').innerHTML='<h2>Zeit für eine Pause!</h2><p style="margin:6px 0 14px">Die Königen sagt: »Du hast heute ganz toll gespielt'+(G&&G.name?', '+esc(G.name):'')+'! Jetzt ist Zeit für eine Pause. Ruh dich aus, sei lieb und artig, und morgen geht das Abenteuer weiter.«</p><div class="row" style="justify-content:center"><button class="btn" id="lk-end">Speichern und beenden</button><button class="btn" id="lk-more">Eltern: 15 Minuten mehr</button></div>';onTop('m-lock');sfx('bell');}
+$('lockbox').addEventListener('click',e=>{if(e.target.id==='lk-end'){offTop('m-lock');lockOn=false;if(state!=='title')$('b-quit').click();}if(e.target.id==='lk-more')parentGate(()=>{limitExtra+=15;offTop('m-lock');lockOn=false;});});
+
+/* ---------- Spielstand sichern ---------- */
+function b64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s);}
+function unb64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+async function encodeSave(str){try{if(window.CompressionStream){const cs=new CompressionStream('gzip'),w=cs.writable.getWriter();w.write(new TextEncoder().encode(str));w.close();return 'KH2:'+b64(new Uint8Array(await new Response(cs.readable).arrayBuffer()));}}catch(e){}return 'KH1:'+b64(new TextEncoder().encode(str));}
+async function decodeSave(code){code=code.trim().replace(/\s+/g,'');const pre=code.slice(0,4),bytes=unb64(code.slice(4));
+ if(pre==='KH2:'){const ds=new DecompressionStream('gzip'),w=ds.writable.getWriter();w.write(bytes);w.close();return await new Response(ds.readable).text();}
+ if(pre==='KH1:')return new TextDecoder().decode(bytes);throw new Error('format');}
+let bkSlot=1,bkPending=null;
+async function openBackup(mode,i){bkSlot=i||slot;bkPending=null;
+ if(mode==='exp'){if(state==='play')save();let raw=null;try{raw=localStorage.getItem(slotKey(bkSlot));}catch(e){}const code=raw?await encodeSave(raw):'';
+  $('bkbox').innerHTML='<h2>Spielstand sichern</h2><p style="margin:4px 0">Kopiere diesen Code und bewahre ihn gut auf, zum Beispiel in einer Notiz. Mit „Code laden“ unter „Spielstände“ holst du den Spielstand auf jedes Gerät.</p><textarea id="bk-code" readonly rows="5">'+code+'</textarea><div class="row"><button class="btn" id="bk-copy">Code kopieren</button><button class="btn" id="bk-file">Als Datei speichern</button><span class="hint" id="bk-msg"></span></div><div class="row end"><button class="btn" id="bk-x">Schließen</button></div>';}
+ else $('bkbox').innerHTML='<h2>Spielstand laden: Platz '+bkSlot+'</h2><p style="margin:4px 0">Füge hier deinen Spielstand-Code ein oder wähle eine gespeicherte Datei.</p><textarea id="bk-in" rows="5" placeholder="KH2:…"></textarea><div class="row"><input type="file" id="bk-filein" accept=".txt,text/plain"><span class="hint" id="bk-msg"></span></div><div class="row end"><button class="btn" id="bk-x">Abbrechen</button><button class="btn" id="bk-load">Laden</button></div>';
+ onTop('m-backup');}
+const bkMsg=t=>{const m=$('bk-msg');if(m)m.textContent=t;};
+$('bkbox').addEventListener('click',async e=>{const id=e.target.id;
+ if(id==='bk-x'){offTop('m-backup');return;}
+ if(id==='bk-copy'){const t=$('bk-code');try{await navigator.clipboard.writeText(t.value);bkMsg('Kopiert!');}catch(_){t.select();try{document.execCommand('copy');bkMsg('Kopiert!');}catch(__){bkMsg('Bitte den Code markieren und kopieren.');}}return;}
+ if(id==='bk-file'){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('bk-code').value],{type:'text/plain'}));a.download='kleeblatt-hof-spielstand-'+bkSlot+'.txt';document.body.appendChild(a);a.click();a.remove();bkMsg('Datei wird gespeichert.');}catch(_){bkMsg('Hier geht das leider nicht. Bitte den Code kopieren.');}return;}
+ if(id==='bk-load'||id==='bk-over'){let txt=bkPending;
+  if(!txt){const f=$('bk-filein')&&$('bk-filein').files[0];txt=f?await f.text():$('bk-in').value;}
+  try{const raw=await decodeSave(txt);const d=JSON.parse(raw);if(!d||d.v!==1||!d.G)throw 0;
+   if(id==='bk-load'&&hasSave(bkSlot)){bkPending=txt;bkMsg('');$('bkbox').querySelector('.row.end').innerHTML='<span style="margin-right:auto">Platz '+bkSlot+' ist belegt. Überschreiben?</span><button class="btn" id="bk-x">Nein</button><button class="btn" id="bk-over" style="background:#a02a1a">Ja, überschreiben</button>';return;}
+   localStorage.setItem(slotKey(bkSlot),raw);offTop('m-backup');updTitleBtns();if($('m-slots').classList.contains('on'))renderSlots();toast('Spielstand geladen: '+(d.G.name||'Platz '+bkSlot));}
+  catch(_){bkMsg('Dieser Code funktioniert leider nicht. Bitte prüfe, ob er vollständig ist.');}}});
+$('b-backup').onclick=()=>{closeM();openBackup('exp',slot);};
+
+window.KH={get pet(){return pet},openCreator,renderSlots,parentGate,get SET(){return SET},setPlayMin:m=>{playMs=m*60000-500;},get G(){return G},P,crops,soil,get objects(){return objects},get M(){return M},enterMine,leaveMine,hurt,get npcs(){return npcs},endDay,showSummary,openShop,castRod,fishPress,get FI(){return FI},interact,useTool,talk};
+newGame();applyTheme();state='title';updTitleBtns();
 requestAnimationFrame(loop);
 }
 </script>
