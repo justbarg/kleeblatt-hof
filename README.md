@@ -17,6 +17,12 @@ Schleime und Fledermäuse wehrst du mit dem Schwert ab, das beim ersten Besuch a
 Alle 5 Ebenen wartet eine Schatztruhe, und der Förderkorb bringt dich später direkt dorthin.
 Aus Erzen lassen sich Qualitäts-Sprinkler, eine Stahl-Spitzhacke und ein Ritterschwert herstellen.
 
+## Weihnachts-Design
+Im Pause-Menü (Esc bzw. „Menü“) und auf dem Titelbild lässt sich das Weihnachts-Design an- und ausschalten.
+Dann liegt Schnee, die Bäume tragen Lichterketten, Kugeln und Sterne, die Häuser Kränze und Lichter. Auf dem Dorfplatz stehen ein großer
+Weihnachtsbaum mit Geschenken, zwei Marktstände (Lebkuchen!) und Schneemänner. Du spielst den Weihnachtsmann, Greta, Lina und Bruno
+sind Elfen und haben eigene Weihnachtssätze. Die Einstellung bleibt auf dem Gerät gespeichert, der Spielstand ist davon unabhängig.
+
 ## Steuerung
 | | Tastatur/Maus | Touch |
 |---|---|---|
@@ -27,5 +33,5 @@ Aus Erzen lassen sich Qualitäts-Sprinkler, eine Stahl-Spitzhacke und ein Ritter
 | Rucksack & Handwerk | I / Tab | „Tasche“ |
 
 ## Updates
-Nach einer Änderung an `index.html` in `sw.js` die Versionsnummer `kleeblatt-hof-v2` erhöhen,
+Nach einer Änderung an `index.html` in `sw.js` die Versionsnummer `kleeblatt-hof-v3` erhöhen,
 damit installierte Geräte die neue Version laden.
