@@ -170,7 +170,7 @@ body.xmas .tb{background:#c8302a;border-color:#6a1010}body.xmas #tE{background:#
 <small>Ein eigenes Spiel, inspiriert von klassischen Bauernhof-Rollenspielen.</small>
 </div></div>
 <style>
-.slots{display:grid;gap:10px}
+.slots{display:grid;gap:8px}#slotbox.who .sb .btn:not([data-sl="play"]):not([data-sl="create"]){display:none}
 .slotc{display:flex;gap:12px;align-items:center;background:#efdcae;border-radius:6px;padding:8px 10px;flex-wrap:wrap}
 .slotc img{width:48px;height:72px;image-rendering:pixelated;background:#e8d3a0;border:3px solid #b88a55;border-radius:4px}
 .slotc .si{flex:1;display:flex;flex-direction:column;font-size:20px;min-width:150px}.slotc .si b{font-weight:400;font-size:26px;color:var(--wood2)}
@@ -280,14 +280,14 @@ button.vs{cursor:pointer}
 <h3>Die Mine</h3>
 <p style="margin:4px 0">Der alte Stollen liegt ganz oben auf deinem Hof. Zerschlage Steine mit der Spitzhacke: Darin stecken Erze, 24 Edelsteine und irgendwo eine Leiter nach unten. Schleime und Fledermäuse wehrst du mit dem Schwert ab. Rissige Wände verbergen geheime Schatzräume, und mit der Lore fährst du auf Schienen zu Erzadern. Auf Ebene 50 wartet der Schleimkönig. Alle 5 Ebenen bringt dich der Förderkorb direkt hinunter. Friederich, der Bergmann, hat immer einen guten Tipp.</p>
 <h3>Einstellungen</h3>
-<p style="margin:4px 0">Im Pause-Menü (Esc) und auf dem Titelbild: Weihnachts-Design, Musik an/aus, Spielstände (drei Plätze), Spielstand sichern als Code oder Datei und der Eltern-Bereich mit Spielzeit-Hinweis, Zeitlimit und Schwierigkeit der Rechenrätsel.</p>
+<p style="margin:4px 0">Im Pause-Menü (Esc) und auf dem Titelbild: Weihnachts-Design, Musik an/aus, Spielstände (vier Plätze, einer pro Kind), Spielstand sichern als Code oder Datei und der Eltern-Bereich mit Spielzeit-Hinweis, Zeitlimit und Schwierigkeit der Rechenrätsel.</p>
 <div class="row end"><button class="btn" data-close>Alles klar</button></div></div></div>
 
 <script>
 {
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
-const T=16,SK0='kleeblatt-hof-save-';let slot=1;const slotKey=i=>SK0+i;let W=64,H=48;
+const T=16,SK0='kleeblatt-hof-save-',NSLOT=4,SLOTS=[1,2,3,4];let slot=1;const slotKey=i=>SK0+i;let W=64,H=48;
 let S=3,camX=0,camY=0,state='title',titleT=0;
 function resize(){cv.width=innerWidth;cv.height=innerHeight;S=Math.max(2,Math.round(Math.min(innerWidth/(T*24),innerHeight/(T*14))));}
 addEventListener('resize',resize);resize();
@@ -1480,16 +1480,16 @@ HK.on('endDay',()=>{if(G.pet&&G.day>1||G.year>1)setTimeout(()=>{if(G&&G.pet&&sta
 const lastSlot=()=>{try{return +localStorage.getItem('kleeblatt-hof-last')||1;}catch(e){return 1;}};
 const setLast=i=>{try{localStorage.setItem('kleeblatt-hof-last',String(i));}catch(e){}};
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i))||'null');}catch(e){return null;}}
-function updTitleBtns(){$('b-cont').disabled=![1,2,3].some(i=>hasSave(i));}
+function updTitleBtns(){$('b-cont').disabled=!SLOTS.some(i=>hasSave(i));}
 const prevCache={};
 function charPreview(look){const k=JSON.stringify(look||{});if(!prevCache[k]){const fr=charFrames(lookCol(look));prevCache[k]=fr[0][0].toDataURL();}return prevCache[k];}
 function saveInfo(i){const d=readSlot(i);return d&&d.G?(d.G.name?esc(d.G.name)+' · ':'')+WD[(d.G.day-1)%7]+', '+d.G.day+'. '+SEAS[d.G.season]+', Jahr '+d.G.year+' · '+((d.P&&d.P.gold)||0).toLocaleString('de-DE')+' g':'';}
 let slotMode='new';
-function renderSlots(){let h='<h2>'+(slotMode==='new'?'Neues Spiel: Wähle einen Platz':'Spielstände')+'</h2><div class="slots">';
- for(let i=1;i<=3;i++){const d=readSlot(i);
+function renderSlots(){let h='<h2>'+(slotMode==='new'?'Neues Spiel: Wähle einen Platz':slotMode==='who'?'Wer spielt heute?':'Spielstände')+'</h2><div class="slots">';
+ for(let i=1;i<=NSLOT;i++){const d=readSlot(i);
   if(d&&d.G){const g=d.G;h+='<div class="slotc"><img alt="" src="'+charPreview(g.look||defLook())+'"><div class="si"><b>'+esc(g.name||('Spielstand '+i))+'</b><span>'+esc(g.farm||'Kleeblatt-Hof')+'</span><span class="hint">'+WD[(g.day-1)%7]+', '+g.day+'. '+SEAS[g.season]+', Jahr '+g.year+' · '+((d.P&&d.P.gold)||0).toLocaleString('de-DE')+' g</span></div><div class="sb"><button class="btn" data-sl="play" data-i="'+i+'">Spielen</button><button class="btn" data-sl="new" data-i="'+i+'">Neu beginnen</button><button class="btn" data-sl="exp" data-i="'+i+'">Sichern</button><button class="btn" data-sl="imp" data-i="'+i+'">Code laden</button><button class="btn" data-sl="del" data-i="'+i+'">Löschen</button></div></div>';}
   else h+='<div class="slotc"><div class="si"><b>Platz '+i+'</b><span class="hint">frei</span></div><div class="sb"><button class="btn" data-sl="create" data-i="'+i+'">Neues Spiel</button><button class="btn" data-sl="imp" data-i="'+i+'">Code laden</button></div></div>';}
- h+='</div><div class="row end"><button class="btn" data-sl="x">Zurück</button></div>';$('slotbox').innerHTML=h;onTop('m-slots');}
+ h+='</div><div class="row end"><button class="btn" data-sl="x">Zurück</button></div>';$('slotbox').innerHTML=h;$('slotbox').classList.toggle('who',slotMode==='who');onTop('m-slots');}
 $('slotbox').addEventListener('click',e=>{const b=e.target.closest('[data-sl]');if(!b)return;const a=b.dataset.sl,i=+b.dataset.i;
  if(a==='x')offTop('m-slots');else if(a==='play'){offTop('m-slots');playSlot(i);}else if(a==='create')openCreator('new',i);
  else if(a==='new')nwStep(1,i,'new');else if(a==='del')nwStep(1,i,'del');else if(a==='imp')openBackup('imp',i);else if(a==='exp')openBackup('exp',i);});
@@ -1507,7 +1507,7 @@ function startNew(i,o){slot=i||slot;setLast(slot);newGame(o);enterGameUI();sfx('
  say('Ein Brief',['Ein Brief steckt in der Tür deines neuen Zuhauses …','»Hallo '+(G.name||'du')+'! Dein neuer Hof „'+G.farm+'“ gehört jetzt dir. Die Felder sind verwildert, aber der Boden ist gut. Mach etwas Schönes daraus, und pass gut auf '+G.pet.name+' auf! Deine Tante Hedwig«','Tipp: Hacke den Boden auf, pflanze die Radieschen-Samen und gieße sie jeden Tag. Leg die Ernte in die Versandkiste neben dem Haus. H zeigt die Steuerung.']);}
 $('b-new').onclick=()=>{slotMode='new';renderSlots();};
 $('b-slots').onclick=()=>{slotMode='manage';renderSlots();};
-$('b-cont').onclick=()=>{const i=lastSlot();if(hasSave(i))playSlot(i);else{slotMode='manage';renderSlots();}};
+$('b-cont').onclick=()=>{const have=SLOTS.filter(i=>hasSave(i));if(have.length===1)playSlot(have[0]);else{slotMode=have.length?'who':'manage';renderSlots();}};
 
 /* ---------- Figur gestalten ---------- */
 let CR=null,crMode='new',crSlot=1,crTimer=0,crDir=0;
