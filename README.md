@@ -10,9 +10,15 @@ und mit den Dorfbewohnern Freundschaft schließen. Mit vier Jahreszeiten, Tag-Na
 - **Amazon Fire Kids:** Im Amazon Kids Parent Dashboard die Adresse beim Kinderprofil als erlaubte Website eintragen.
 - **Windows:** Adresse in Edge oder Chrome öffnen. Über das App-Symbol in der Adressleiste lässt es sich installieren.
 
+## Angeln
+Im Teich auf dem Hof und im See im Dorf leben 24 verschiedene Wassertiere. Mit der **Angel** fängst du die großen Fische,
+mit dem **Kescher** (im Laden) kleine Fische am Ufer, und eine **Reuse** (Laden oder Handwerk) fängt über Nacht Krebse,
+Muscheln und andere Tiere. Was beißt, hängt von Teich oder See, Tageszeit, Jahreszeit und Wetter ab.
+Beim ersten Fang erscheint eine genaue Beschreibung mit Größe, Nahrung, Fundort und einer Besonderheit; alles steht im Fischbuch im Rucksack.
+
 ## Die Mine
 Ganz oben auf dem Hof liegt der alte Stollen. Mit der Spitzhacke zerschlägst du Steine: Darin stecken Kohle, Kupfer-, Eisen- und Golderz
-sowie Edelsteine (Quarz, Amethyst, Smaragd, Rubin). Unter einem der Steine liegt die Leiter zur nächsten Ebene.
+sowie 24 verschiedene Edelsteine, vom häufigen Quarz bis zum extrem seltenen Diamanten. Beim ersten Fund erscheint eine Beschreibung mit Härte, Fundtiefe, Seltenheit und einer Besonderheit; alle Steine stehen in der Edelstein-Sammlung im Rucksack. Unter einem der Steine liegt die Leiter zur nächsten Ebene.
 Schleime und Fledermäuse wehrst du mit dem Schwert ab, das beim ersten Besuch am Eingang lehnt. Das Herz zeigt dein Leben, Essen und Kräutertee heilen.
 Alle 5 Ebenen wartet eine Schatztruhe, und der Förderkorb bringt dich später direkt dorthin.
 Aus Erzen lassen sich Qualitäts-Sprinkler, eine Stahl-Spitzhacke und ein Ritterschwert herstellen.
@@ -40,5 +46,5 @@ sind Elfen und haben eigene Weihnachtssätze. Die Einstellung bleibt auf dem Ger
 | Rucksack & Handwerk | I / Tab | „Tasche“ |
 
 ## Updates
-Nach einer Änderung an `index.html` in `sw.js` die Versionsnummer `kleeblatt-hof-v5` erhöhen,
+Nach einer Änderung an `index.html` in `sw.js` die Versionsnummer `kleeblatt-hof-v6` erhöhen,
 damit installierte Geräte die neue Version laden.
