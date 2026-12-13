@@ -232,7 +232,7 @@ button.vs{cursor:pointer}
 <div id="m-create" class="modal" style="z-index:26"><div class="box panel create" id="crbox"></div></div>
 <div id="m-backup" class="modal" style="z-index:27"><div class="box panel" id="bkbox" style="width:min(640px,96vw)"></div></div>
 <div id="m-parent" class="modal" style="z-index:28"><div class="box panel" id="parbox" style="width:min(580px,96vw)"></div></div>
-<div id="m-gate" class="modal" style="z-index:30"><div class="box panel ask" id="gatebox"></div></div>
+<div id="m-gate" class="modal" style="z-index:45"><div class="box panel ask" id="gatebox"></div></div>
 <div id="m-lock" class="modal" style="z-index:40;background:rgba(10,13,20,.9)"><div class="box panel ask" id="lockbox"></div></div>
 <div id="m-nw" class="modal" style="z-index:25"><div class="box panel ask" id="nwbox"></div></div>
 <div id="m-inv" class="modal"><div class="box panel" id="invbox"></div></div>
@@ -280,7 +280,7 @@ button.vs{cursor:pointer}
 <h3>Die Mine</h3>
 <p style="margin:4px 0">Der alte Stollen liegt ganz oben auf deinem Hof. Zerschlage Steine mit der Spitzhacke: Darin stecken Erze, 24 Edelsteine und irgendwo eine Leiter nach unten. Schleime und Fledermäuse wehrst du mit dem Schwert ab. Rissige Wände verbergen geheime Schatzräume, und mit der Lore fährst du auf Schienen zu Erzadern. Auf Ebene 50 wartet der Schleimkönig. Alle 5 Ebenen bringt dich der Förderkorb direkt hinunter. Friederich, der Bergmann, hat immer einen guten Tipp.</p>
 <h3>Einstellungen</h3>
-<p style="margin:4px 0">Im Pause-Menü (Esc) und auf dem Titelbild: Weihnachts-Design, Musik an/aus, Spielstände (vier Plätze, einer pro Kind), Spielstand sichern als Code oder Datei und der Eltern-Bereich mit Spielzeit-Hinweis, Zeitlimit und Schwierigkeit der Rechenrätsel.</p>
+<p style="margin:4px 0">Im Pause-Menü (Esc) und auf dem Titelbild: Weihnachts-Design, Musik an/aus, Spielstände (vier Plätze, einer pro Kind), Spielstand sichern als Code oder Datei und der Eltern-Bereich mit Spielzeit-Hinweis, Zeitlimit (pro Spielstand und Tag) und Schwierigkeit der Rechenrätsel. Der Eltern-Bereich ist mit einer PIN geschützt.</p>
 <div class="row end"><button class="btn" data-close>Alles klar</button></div></div></div>
 
 <script>
@@ -1200,7 +1200,11 @@ $('shopbox').addEventListener('click',e=>{
 });
 
 /* Tooltip */
-document.addEventListener('mousemove',e=>{const tip=$('tip');const el=e.target.closest&&e.target.closest('[data-id]');
+const hideTip=()=>{$('tip').style.display='none';};
+for(const ev of['touchstart','touchend','touchmove','scroll','wheel','keydown','blur'])addEventListener(ev,hideTip,{passive:true,capture:true});
+document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')hideTip();},true);
+document.addEventListener('pointerleave',hideTip);
+document.addEventListener('pointermove',e=>{const tip=$('tip');if(e.pointerType!=='mouse'){hideTip();return;}const el=e.target.closest&&e.target.closest('[data-id]');
  if(el&&el.dataset.id&&ITEMS[el.dataset.id]){const it=ITEMS[el.dataset.id];tip.innerHTML='<b>'+it.n+'</b>'+(it.d||'')+(it.e?'<br>+'+it.e+' Energie':'')+(it.p&&!it.tool?'<br>Wert: '+it.p+' g':'');tip.style.display='block';
   tip.style.left=Math.min(innerWidth-290,e.clientX+14)+'px';tip.style.top=Math.max(4,e.clientY-tip.offsetHeight-12)+'px';}else tip.style.display='none';});
 
@@ -1272,7 +1276,7 @@ function applyTheme(){document.body.classList.toggle('xmas',X);for(const id of['
  for(const b of(FARM?FARM.buildings:buildings))b.spr=null;if(onFarm()&&G)buildGround();drops=[];}
 function toggleXmas(){X=!X;try{localStorage.setItem('kleeblatt-hof-xmas',X?'1':'0');}catch(e){}applyTheme();sfx('bell');toast(X?'Weihnachts-Design an. Frohe Weihnachten!':'Weihnachts-Design aus.');}
 $('b-xmas1').onclick=toggleXmas;$('b-xmas2').onclick=toggleXmas;
-$('b-quit').onclick=()=>{save();closeM();leaveMine(true);HK.run('toTitle');state='title';document.body.classList.add('intitle');openM('title');updTitleBtns();};
+$('b-quit').onclick=()=>{save();ptSave();ptDayCur='';closeM();leaveMine(true);HK.run('toTitle');state='title';document.body.classList.add('intitle');openM('title');updTitleBtns();};
 
 /* ---------- Update ---------- */
 function update(dt){
@@ -1410,10 +1414,13 @@ function render(dt){
 let last=performance.now();
 let playMs=0,ptShown={},ptPend=0,hiddenAt=0,limitExtra=0,lockOn=false,ptSaveT=0,titleIdle=0;
 function resetPlayTime(){playMs=0;ptShown={};ptPend=0;limitExtra=0;}
-try{const pt=JSON.parse(localStorage.getItem('kleeblatt-hof-playtime')||'null');if(pt&&Date.now()-pt.t<10*60000){playMs=pt.ms||0;ptShown=pt.shown||{};limitExtra=pt.extra||0;}}catch(e){}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>10*60000)resetPlayTime();});
-function tickPlayTime(real){if(document.hidden)return;if(state==='title'||state==='helpTitle'){titleIdle+=real;if(titleIdle>600){titleIdle=0;resetPlayTime();}return;}titleIdle=0;playMs+=real*1000;
- if((ptSaveT+=real)>5){ptSaveT=0;try{localStorage.setItem('kleeblatt-hof-playtime',JSON.stringify({ms:playMs,t:Date.now(),shown:ptShown,extra:limitExtra}));}catch(e){}}
+const ptDay=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();},ptKey=i=>'kleeblatt-hof-playtime-'+i;let ptDayCur='';
+function ptRead(i){try{const pt=JSON.parse(localStorage.getItem(ptKey(i))||'null');if(pt&&pt.day===ptDay())return pt;}catch(e){}return{day:ptDay(),ms:0,shown:{},extra:0};}
+function ptLoad(){const pt=ptRead(slot);playMs=pt.ms||0;ptShown=pt.shown||{};limitExtra=pt.extra||0;ptPend=0;ptDayCur=pt.day;lockOn=false;}
+function ptSave(){if(!ptDayCur)return;try{localStorage.setItem(ptKey(slot),JSON.stringify({day:ptDayCur,ms:playMs,shown:ptShown,extra:limitExtra}));}catch(e){}}
+try{localStorage.removeItem('kleeblatt-hof-playtime');}catch(e){}
+function tickPlayTime(real){if(document.hidden||!ptDayCur)return;if(state==='title'||state==='helpTitle')return;if(ptDay()!==ptDayCur){resetPlayTime();ptDayCur=ptDay();}playMs+=real*1000;
+ if((ptSaveT+=real)>5){ptSaveT=0;ptSave();}
  if(SET.limit>0&&!lockOn&&playMs>=(SET.limit+limitExtra)*60000){showLock();return;}
  for(const m of remindList())if(playMs>=m*60000&&!ptShown[m]){ptShown[m]=1;ptPend=m;}
  if(ptPend&&state==='play'&&!modalOn()&&!DQ){const m=ptPend;ptPend=0;FI=null;P.busy=false;$('pt-min').textContent=m;$('pt-txt').textContent='Du hast schon '+m+' Minuten gespielt.';openM('m-time');sfx('bell');setTimeout(()=>$('b-ptok').focus(),50);}}
@@ -1502,8 +1509,8 @@ $('nwbox').addEventListener('click',e=>{const id=e.target.id,hide=()=>offTop('m-
  if(id==='nw-cont'){hide();offTop('m-slots');playSlot(nwSlot);}else if(id==='nw-new')nwStep(2);else if(id==='nw-x'||id==='nw-no')hide();
  else if(id==='nw-yes'){hide();if(nwKind==='del'){try{localStorage.removeItem(slotKey(nwSlot));}catch(_){}updTitleBtns();renderSlots();toast('Spielstand gelöscht.');}else openCreator('new',nwSlot);}});
 function enterGameUI(){closeM();for(const id of['m-slots','m-nw','m-create','m-backup'])offTop(id);document.body.classList.remove('intitle');$('title').classList.remove('on');state='play';hudKey='';}
-function playSlot(i){if(load(i)){setLast(i);enterGameUI();toast('Willkommen zurück'+(G.name?', '+G.name:'')+'! '+dateStr());}else toast('Spielstand konnte nicht geladen werden.');}
-function startNew(i,o){slot=i||slot;setLast(slot);newGame(o);enterGameUI();sfx('coin');save();updTitleBtns();
+function playSlot(i){if(load(i)){setLast(i);ptLoad();enterGameUI();toast('Willkommen zurück'+(G.name?', '+G.name:'')+'! '+dateStr());}else toast('Spielstand konnte nicht geladen werden.');}
+function startNew(i,o){slot=i||slot;setLast(slot);try{localStorage.removeItem(ptKey(slot));}catch(e){}ptLoad();newGame(o);enterGameUI();sfx('coin');save();updTitleBtns();
  say('Ein Brief',['Ein Brief steckt in der Tür deines neuen Zuhauses …','»Hallo '+(G.name||'du')+'! Dein neuer Hof „'+G.farm+'“ gehört jetzt dir. Die Felder sind verwildert, aber der Boden ist gut. Mach etwas Schönes daraus, und pass gut auf '+G.pet.name+' auf! Deine Tante Hedwig«','Tipp: Hacke den Boden auf, pflanze die Radieschen-Samen und gieße sie jeden Tag. Leg die Ernte in die Versandkiste neben dem Haus. H zeigt die Steuerung.']);}
 $('b-new').onclick=()=>{slotMode='new';renderSlots();};
 $('b-slots').onclick=()=>{slotMode='manage';renderSlots();};
@@ -1544,26 +1551,26 @@ $('b-look').onclick=()=>{closeM();openCreator('edit');};
 let SET={remind:'std',limit:0,diff:'leicht'};try{Object.assign(SET,JSON.parse(localStorage.getItem('kleeblatt-hof-settings')||'{}'));}catch(e){}
 function saveSet(){try{localStorage.setItem('kleeblatt-hof-settings',JSON.stringify(SET));}catch(e){}}
 function remindList(){const r=SET.remind;if(r==='aus')return[];if(r==='std')return[15,30,45];const n=+r||15,a=[];for(let m=n;m<=300;m+=n)a.push(m);return a;}
-let gateFn=null,gateAns=0;
-function parentGate(fn){gateFn=fn;const a=rnd(12,19),b=rnd(3,9);gateAns=a*b;
- $('gatebox').innerHTML='<h2>Eltern-Bereich</h2><p style="margin:4px 0">Bitte löse die Aufgabe:</p><p style="font-size:38px;margin:6px 0">'+a+' × '+b+' = ?</p><input id="gate-in" type="number" inputmode="numeric" autocomplete="off"><p class="hint" id="gate-msg" style="min-height:22px;margin:6px 0"></p><div class="row" style="justify-content:center"><button class="btn" id="gate-x">Abbrechen</button><button class="btn" id="gate-ok">Weiter</button></div>';
+let gateFn=null;const PARENT_PIN='4242';
+function parentGate(fn,msg){gateFn=fn;
+ $('gatebox').innerHTML='<h2>Eltern-Bereich</h2><p style="margin:4px 0">Bitte gib die Eltern-PIN ein:</p><input id="gate-in" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" style="font-size:34px;letter-spacing:12px;text-align:center;width:170px"><p class="hint" id="gate-msg" style="min-height:22px;margin:6px 0;color:#a83a2a">'+(msg||'')+'</p><div class="row" style="justify-content:center"><button class="btn" id="gate-x">Abbrechen</button><button class="btn" id="gate-ok">Weiter</button></div>';
  onTop('m-gate');setTimeout(()=>$('gate-in').focus(),60);}
-function gateCheck(){if(+$('gate-in').value===gateAns){offTop('m-gate');const f=gateFn;gateFn=null;if(f)f();}else{const m=$('gate-msg').textContent;parentGate(gateFn);$('gate-msg').textContent='Leider falsch. Neue Aufgabe:';}}
+function gateCheck(){if($('gate-in').value.trim()===PARENT_PIN){offTop('m-gate');const f=gateFn;gateFn=null;if(f)f();}else parentGate(gateFn,'Falsche PIN. Bitte noch einmal.');}
 $('gatebox').addEventListener('click',e=>{if(e.target.id==='gate-ok')gateCheck();if(e.target.id==='gate-x'){offTop('m-gate');gateFn=null;}});
 $('gatebox').addEventListener('keydown',e=>{if(e.key==='Enter')gateCheck();if(e.key==='Escape'){offTop('m-gate');gateFn=null;}});
 const selRow=(lbl,k,arr)=>'<label class="prow">'+lbl+'<select data-set="'+k+'">'+arr.map(([v,n])=>'<option value="'+v+'"'+(String(SET[k])===String(v)?' selected':'')+'>'+n+'</option>').join('')+'</select></label>';
-function renderParent(){$('parbox').innerHTML='<h2>Eltern-Bereich</h2><p class="hint" style="margin:0 0 6px">Gilt für alle Spielstände auf diesem Gerät.</p>'
+function renderParent(){$('parbox').innerHTML='<h2>Eltern-Bereich</h2><p class="hint" style="margin:0 0 6px">Die Einstellungen gelten für alle Spielstände. Hinweise und Limit zählen für jeden Spielstand einzeln, pro Tag.</p>'
  +selRow('Spielzeit-Hinweise','remind',[['std','nach 15, 30 und 45 Minuten'],['10','alle 10 Minuten'],['20','alle 20 Minuten'],['30','alle 30 Minuten'],['aus','aus']])
  +selRow('Spielzeit-Limit','limit',[[0,'kein Limit'],[20,'20 Minuten'],[30,'30 Minuten'],[45,'45 Minuten'],[60,'1 Stunde'],[90,'1,5 Stunden'],[120,'2 Stunden']])
  +selRow('Rätsel der Königen','diff',[['leicht','Leicht: Plus und Minus bis 20'],['mittel','Mittel: bis 100 und kleines Einmaleins'],['schwer','Schwer: großes Einmaleins und Teilen']])
- +'<p class="hint">Beim Limit sagt die Königen freundlich „Zeit für eine Pause!“ und das Spiel hält an. Verlängern geht nur mit der Eltern-Aufgabe. Die Spielzeit wird neu gezählt, wenn das Spiel mehr als 10 Minuten nicht offen war. Bisher gespielt: '+Math.floor(playMs/60000)+' Minuten.</p><div class="row end"><button class="btn" id="par-x">Fertig</button></div>';}
+ +'<p class="hint">Beim Limit sagt die Königen freundlich „Zeit für eine Pause!“ und das Spiel hält an. Verlängern geht nur mit der Eltern-PIN. Jeder Spielstand hat sein eigenes Tageskonto, das um Mitternacht neu beginnt.</p><h3 style="margin:8px 0 4px">Heute gespielt</h3>'+SLOTS.map(i=>{const d=readSlot(i);if(!d||!d.G)return '';const pt=i===slot&&ptDayCur?{ms:playMs,extra:limitExtra}:ptRead(i);return '<div class="prow" style="display:flex;justify-content:space-between"><span>'+esc(d.G.name||('Spielstand '+i))+'</span><span>'+Math.floor(pt.ms/60000)+' Min.'+(pt.extra?' (+'+pt.extra+' Min. erlaubt)':'')+'</span></div>';}).join('')+'<div class="row" style="margin-top:6px"><button class="btn" id="par-reset">Heutige Spielzeit aller Kinder zurücksetzen</button></div><div class="row end"><button class="btn" id="par-x">Fertig</button></div>';}
 function openParent(){parentGate(()=>{renderParent();onTop('m-parent');});}
 $('parbox').addEventListener('change',e=>{const el=e.target.closest('[data-set]');if(!el)return;const k=el.dataset.set;SET[k]=k==='limit'?+el.value:el.value;saveSet();});
-$('parbox').addEventListener('click',e=>{if(e.target.id==='par-x')offTop('m-parent');});
+$('parbox').addEventListener('click',e=>{if(e.target.id==='par-x')offTop('m-parent');if(e.target.id==='par-reset'){for(const i of SLOTS)try{localStorage.removeItem(ptKey(i));}catch(_){}if(ptDayCur){resetPlayTime();ptSave();}renderParent();toast('Spielzeit für heute zurückgesetzt');}});
 $('b-parent1').onclick=openParent;$('b-parent2').onclick=openParent;
 function showLock(){lockOn=true;FI=null;P.busy=false;DQ=null;$('dlg').classList.remove('on');
  $('lockbox').innerHTML='<h2>Zeit für eine Pause!</h2><p style="margin:6px 0 14px">Die Königen sagt: »Du hast heute ganz toll gespielt'+(G&&G.name?', '+esc(G.name):'')+'! Jetzt ist Zeit für eine Pause. Ruh dich aus, sei lieb und artig, und morgen geht das Abenteuer weiter.«</p><div class="row" style="justify-content:center"><button class="btn" id="lk-end">Speichern und beenden</button><button class="btn" id="lk-more">Eltern: 15 Minuten mehr</button></div>';onTop('m-lock');sfx('bell');}
-$('lockbox').addEventListener('click',e=>{if(e.target.id==='lk-end'){offTop('m-lock');lockOn=false;if(state!=='title')$('b-quit').click();}if(e.target.id==='lk-more')parentGate(()=>{limitExtra+=15;offTop('m-lock');lockOn=false;});});
+$('lockbox').addEventListener('click',e=>{if(e.target.id==='lk-end'){offTop('m-lock');lockOn=false;if(state!=='title')$('b-quit').click();}if(e.target.id==='lk-more')parentGate(()=>{limitExtra+=15;ptSave();offTop('m-lock');lockOn=false;});});
 
 /* ---------- Spielstand sichern ---------- */
 function b64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s);}
