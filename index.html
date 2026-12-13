@@ -441,7 +441,7 @@ const UPG={bag:{n:'Großer Rucksack',price:2000,d:'+10 Plätze im Rucksack.'},ca
 const NPCDEF=[
  {id:'greta',n:'Greta',col:{skin:'#f1c19b',hair:'#8a3a1a',shirt:'#2f8a6a',pants:'#3a3048',apron:'#f4ecd8',bun:1},area:[43,19,60,30],post:{x:50,y:11,from:540,to:1020},
   love:['pumpkin','straw','brot','eintopf','smaragd','lebkuchen','jade'],like:i=>!!(ITEMS[i].crop||ITEMS[i].e),hate:i=>['stone','fiber','wood','schleim','fluegel'].includes(i),
-  L:{a:['Hallo! Du bist die neue Person auf dem Kleeblatt-Hof, oder? Mein Laden hat von 9 bis 17 Uhr offen.','Samen verkaufe ich nur, wenn sie gerade in der Saison wachsen. Alles andere wäre Betrug am Boden.','Wenn du Gemüse übrig hast: ab in die Versandkiste. Der Händler holt sie jede Nacht ab.','Deine Tante Hedwig hat dir den Hof vermacht, hab ich gehört. Sie war eine meiner besten Kundinnen.'],
+  L:{a:['Hallo! Du bist die neue Person auf dem Kleeblatt-Hof, oder? Mein Laden hat von 9 bis 17 Uhr offen.','Samen verkaufe ich nur, wenn sie gerade in der Saison wachsen. Alles andere wäre Betrug am Boden.','Wenn du Gemüse übrig hast: ab in die Versandkiste. Der Händler holt sie jede Nacht ab.','Die Königen hat dir ihren Hof geschenkt, hab ich gehört. Da hast du aber Glück, die Erde dort ist die beste im ganzen Dorf!'],
    b:['Schön, dich zu sehen! Im Dorf reden alle über deine Ernte.','Kürbisse … ich könnte mich glatt reinlegen. Sag es niemandem.','Mit einem Sprinkler sparst du dir morgens viel Arbeit. Stein und Holz, mehr braucht es nicht.','Erze aus der Mine kannst du einfach in die Versandkiste legen. Edelsteine bringen richtig Geld!'],
    c:['Seit du hier bist, ist das Dorf lebendiger geworden. Danke dafür, wirklich.','Wenn du mal Hilfe brauchst, du weißt, wo mein Laden ist. Auch nach Feierabend.'],
    s:['Frühling! Endlich wieder frische Radieschen.','Diese Hitze … gieß deine Pflanzen bloß jeden Tag!','Herbst ist Kürbiszeit. Ich sag ja nur.','Im Winter wächst nichts. Gute Zeit, um Holz und Stein zu sammeln.'],
@@ -459,7 +459,7 @@ const NPCDEF=[
   love:['hecht','aal','pilz','fischbrot','rubin','lebkuchen','bernstein'],like:i=>!!ITEMS[i].fish||['potato','nuss','kohle','quarz'].includes(i),hate:i=>['narzisse','mohn','kamille'].includes(i),
   L:{a:['Hmpf. Noch ein Neuer. Kannst du überhaupt angeln?','Der See hier unten ist tiefer, als er aussieht.','Beim Angeln: warten, bis es zuckt. Dann schnell sein. Und dann ruhig bleiben.','Ich wohne in der Hütte am See. Seit vierzig Jahren.','Mit dem Kescher fängst du die Kleinen am Ufer. Und eine Reuse fängt sogar, während du schläfst.','Manche Fische beißen nur nachts. Der Aal zum Beispiel. Und der Wels, wenn du Glück hast.','Im alten Stollen nördlich deines Hofs wimmeln Schleime. Geh nie ohne Schwert und Proviant runter.'],
    b:['Hechte beißen nur im Herbst und Winter. Merk dir das.','Pilze und Fisch. Mehr braucht man nicht zum Glücklichsein.','Bei Regen beißen sie besser. Alte Anglerweisheit.'],
-   c:['Du bist in Ordnung. Ehrlich. Das sag ich nicht oft.','Deine Tante Hedwig hat früher mit mir geangelt. Sie hätte dich gemocht.'],
+   c:['Du bist in Ordnung. Ehrlich. Das sag ich nicht oft.','Die Königen hat früher mit mir geangelt. Sie ist stolz auf dich, das merkt man.'],
    s:['Im Frühling sind die Karpfen hungrig.','Im Sommer kommen die Forellen hoch. Früh aufstehen lohnt sich.','Herbst. Hechtzeit. Endlich.','Kalt heute. Aber der Fisch beißt trotzdem.'],
    r:'Regen. Perfektes Angelwetter. Was machst du noch hier?',again:'Was ist? Du verscheuchst mir die Fische.',
    gl:'… Na sowas. Das ist ja ein Prachtstück. Danke.',gk:'Hm. Danke. Kann ich brauchen.',gn:'Hmpf. Danke.',gh:'Blumen? Was soll ich alter Mann mit Blumen?'}},
@@ -1511,7 +1511,11 @@ $('nwbox').addEventListener('click',e=>{const id=e.target.id,hide=()=>offTop('m-
 function enterGameUI(){closeM();for(const id of['m-slots','m-nw','m-create','m-backup'])offTop(id);document.body.classList.remove('intitle');$('title').classList.remove('on');state='play';hudKey='';}
 function playSlot(i){if(load(i)){setLast(i);ptLoad();enterGameUI();toast('Willkommen zurück'+(G.name?', '+G.name:'')+'! '+dateStr());}else toast('Spielstand konnte nicht geladen werden.');}
 function startNew(i,o){slot=i||slot;setLast(slot);try{localStorage.removeItem(ptKey(slot));}catch(e){}ptLoad();newGame(o);enterGameUI();sfx('coin');save();updTitleBtns();
- say('Ein Brief',['Ein Brief steckt in der Tür deines neuen Zuhauses …','»Hallo '+(G.name||'du')+'! Dein neuer Hof „'+G.farm+'“ gehört jetzt dir. Die Felder sind verwildert, aber der Boden ist gut. Mach etwas Schönes daraus, und pass gut auf '+G.pet.name+' auf! Deine Tante Hedwig«','Tipp: Hacke den Boden auf, pflanze die Radieschen-Samen und gieße sie jeden Tag. Leg die Ernte in die Versandkiste neben dem Haus. H zeigt die Steuerung.']);}
+ say('Ein Brief',['Ein Brief steckt in der Tür deines neuen Zuhauses …','»'+(G.name?'Hallo '+G.name+', mein liebes Kind!':'Hallo, mein liebes Kind!')+' Heute schenke ich dir unseren Hof „'+G.farm+'“. Er gehört jetzt ganz dir!«',
+ '»Die Felder sind ein bisschen verwildert, aber die Erde ist gut und fruchtbar. Pflanze, gieße und ernte, dann wächst hier bald etwas Wunderschönes. Pass gut auf deinen Hof auf!«',
+ '»Kümmere dich immer liebevoll um die Tiere: Gib ihnen jeden Tag zu fressen und streichle sie. '+G.pet.name+' freut sich schon sehr auf dich!«',
+ '»Und noch etwas ganz Wichtiges, mein Schatz: Draußen in der echten Welt ist es noch viel schöner als in jedem Spiel! Lauf durch Wiesen und Wälder, beobachte Käfer und Schmetterlinge, schau den Fischen im Bach zu, sammle schöne Steine und entdecke, wie viele Pflanzen es gibt.«',
+ '»Am schönsten ist es, wenn du deine Abenteuer auch draußen erlebst. Und denk dran: Sei lieb und artig und verkloppe deine Geschwister nicht! In Liebe, deine Königen«','Tipp: Hacke den Boden auf, pflanze die Radieschen-Samen und gieße sie jeden Tag. Leg die Ernte in die Versandkiste neben dem Haus. H zeigt die Steuerung.']);}
 $('b-new').onclick=()=>{slotMode='new';renderSlots();};
 $('b-slots').onclick=()=>{slotMode='manage';renderSlots();};
 $('b-cont').onclick=()=>{const have=SLOTS.filter(i=>hasSave(i));if(have.length===1)playSlot(have[0]);else{slotMode=have.length?'who':'manage';renderSlots();}};
@@ -1930,7 +1934,7 @@ HK.on('canInteract',(x,y)=>{if(!onFarm())return false;const o=objects.get(K(x,y)
 function boardInit(){G.boardPos=fixedSpot('board',[[51,9],[52,9],[53,9],[50,9],[54,9],[51,11]]);}
 HK.on('endDay',()=>{checkHeartMail();angelEnd();festMorning();if(G.quest&&!G.quest.done)G.quest.left--;if(!G.quest||G.quest.done||G.quest.left<=0)newQuest();
  updEvt();setTimeout(()=>{if(state!=='play')return;if(unread().length)toast('Du hast Post im Briefkasten!');for(const id of Object.keys(BDAY))if(isBday(id))toast('Heute hat '+npcName(id)+' Geburtstag! Ein Geschenk zählt doppelt.');},2600);});
-HK.on('newGame',()=>{G.mail=[];G.sent={};mailInit();boardInit();newQuest();updEvt();sendMail('Tante Hedwig','Hallo!\nHier im Briefkasten bekommst du ab jetzt Post. Wenn du dich mit den Leuten im Dorf anfreundest, schreiben sie dir bestimmt! Am Schwarzen Brett neben Gretas Laden hängen Aufträge, mit denen du Gold verdienen kannst.\nDeine Tante Hedwig',[['brot',2]]);});
+HK.on('newGame',()=>{G.mail=[];G.sent={};mailInit();boardInit();newQuest();updEvt();sendMail('Die Königen','Mein liebes Kind!\nIn diesen Briefkasten kommt ab jetzt deine Post. Wenn du dich mit den Leuten im Dorf anfreundest, schreiben sie dir bestimmt! Am Schwarzen Brett neben Gretas Laden hängen Aufträge, mit denen du Gold verdienen kannst. Zwei frische Brote für dich liegen bei.\nIn Liebe, deine Königen',[['brot',2]]);});
 HK.on('load',()=>{mailInit();boardInit();if(!G.quest)newQuest();updEvt();});
 /* Kalender */
 function calendarHTML(){let h='<h3>Kalender: '+SEAS[G.season]+', Jahr '+G.year+'</h3><div class="cal">';
