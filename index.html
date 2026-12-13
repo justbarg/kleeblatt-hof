@@ -228,6 +228,13 @@ button.vs{cursor:pointer}
 <div id="m-mus" class="modal"><div class="box panel" id="musbox" style="width:min(640px,96vw)"></div></div>
 <div id="m-quiz" class="modal" style="z-index:22"><div class="box panel" id="quizbox" style="width:min(560px,94vw)"></div></div>
 <div id="bossbar" class="panel"><span>Schleimkönig</span><div class="bb"><i id="bossfill"></i></div></div>
+<style>
+.binsel{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;max-height:46vh;overflow:auto;padding:2px}
+.bs{position:relative;background:#efdcae;border:2px solid #c9a46a;border-radius:6px;padding:4px 2px 2px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1}
+.bs img{width:32px;height:32px;image-rendering:pixelated}.bs b{font-weight:400;font-size:17px}.bs small{font-size:14px;color:#7a5a3a}
+.bs.on{background:#d8f0c0;border-color:#3a9a3a;box-shadow:0 0 0 2px #8ad07a}.bs i{position:absolute;top:1px;right:4px;font-style:normal;color:#2f7a2a;font-size:18px}
+</style>
+<div id="m-bin" class="modal"><div class="box panel" id="binbox" style="width:min(620px,96vw)"></div></div>
 <div id="m-slots" class="modal" style="z-index:24"><div class="box panel" id="slotbox" style="width:min(740px,96vw)"></div></div>
 <div id="m-create" class="modal" style="z-index:26"><div class="box panel create" id="crbox"></div></div>
 <div id="m-backup" class="modal" style="z-index:27"><div class="box panel" id="bkbox" style="width:min(640px,96vw)"></div></div>
@@ -268,7 +275,7 @@ button.vs{cursor:pointer}
 <dt>Touch</dt><dd>Joystick links: laufen. „Benutzen“: Werkzeug. „Aktion“: sprechen, ernten, Türen. Auf ein Nachbarfeld tippen benutzt es direkt. Weiter weg tippen: dorthin laufen.</dd>
 </dl>
 <h3>So geht's</h3>
-<p style="margin:4px 0">Boden mit der Hacke lockern, Samen pflanzen und jeden Tag gießen. Reife Pflanzen mit E ernten und in die Versandkiste neben deinem Haus legen: Über Nacht wird alles bezahlt. Werkzeuge kosten Energie. Iss etwas oder schlafe in deinem Bett. Um 2 Uhr nachts fällst du vor Müdigkeit um.</p>
+<p style="margin:4px 0">Boden mit der Hacke lockern, Samen pflanzen und jeden Tag gießen. Reife Pflanzen mit E ernten. An der Versandkiste neben deinem Haus wählst du mit E alles aus, was du verkaufen möchtest: Über Nacht wird alles bezahlt. Werkzeuge kosten Energie. Iss etwas oder schlafe in deinem Bett. Um 2 Uhr nachts fällst du vor Müdigkeit um.</p>
 <p style="margin:4px 0">Gretas Laden (9–17 Uhr) liegt im Dorf östlich deines Hofs. Dort gibt es Samen, Werkzeuge, Möbel und unter „Bauen“ Hühnerstall, Kuhstall, Gewächshaus und den Ausbau deines Hauses. Im Gewächshaus wächst alles zu jeder Jahreszeit.</p>
 <h3>Tiere und Haus</h3>
 <p style="margin:4px 0">Hühner legen Eier, Kühe geben Milch, wenn du sie fütterst (Heu in die Futterkrippe) und streichelst. Im Haus kochst du am Herd Pfannkuchen, Kuchen, Käse und mehr. Am Kleiderschrank änderst du deine Figur. Möbel stellst du im Haus mit „Benutzen“ auf. Dein Haustier freut sich jeden Tag über Streicheleinheiten.</p>
@@ -949,8 +956,7 @@ function interact(tt){
   else if(b.k==='mine'){if((G.mineMax||0)>=5)mineMenu();else enterMine(1);}
  }
 }
-function ship(){const s=P.inv[P.sel];if(!s||ITEMS[s.id].tool||!ITEMS[s.id].p){toast('Halte etwas Verkaufbares in der Werkzeugleiste.');sfx('bad');return;}
- G.bin.push({id:s.id,n:s.n});P.inv[P.sel]=null;refreshBar();sfx('coin');toast(s.n+'× '+ITEMS[s.id].n+' in die Versandkiste gelegt ('+ITEMS[s.id].p*s.n+' g über Nacht).');}
+/* ship(): siehe Versandkiste mit Auswahl */
 
 /* ---------- Mine ---------- */
 function oreFor(f){if(Math.random()<.07+Math.min(.06,f*.003))return gemFor(f);const r=Math.random();if(r<.1)return 'kohle';if(r<.25)return 'kupfer';if(f>=10&&r<.34)return 'eisen';if(f>=20&&r<.40)return 'gold';return null;}
@@ -2926,6 +2932,26 @@ $('anibox').addEventListener('click',e=>{const b=e.target.closest('[data-candy]'
  if(P.gold<pr){toast('Nicht genug Gold.');return;}if(!canAdd(id)){toast('Rucksack voll!');return;}P.gold-=pr;add(id,1);sfx('coin');toast(ITEMS[id].n+' gekauft!');refreshBar();openCandy();});
 HK.on('interact',(x,y)=>{if(candyAt(x,y)){openCandy();return true;}return false;});
 HK.on('canInteract',(x,y)=>candyAt(x,y));
+
+/* ---------- Versandkiste mit Auswahl ---------- */
+let binSel=new Set();
+const sellable=s=>s&&ITEMS[s.id]&&!ITEMS[s.id].tool&&ITEMS[s.id].p>0;
+function binSum(slots){return slots.reduce((a,i)=>a+ITEMS[P.inv[i].id].p*P.inv[i].n,0);}
+function renderBin(){const idxs=[];P.inv.forEach((s,i)=>{if(i<P.invSize&&sellable(s))idxs.push(i);});for(const i of[...binSel])if(!idxs.includes(i))binSel.delete(i);
+ const inBin=G.bin.reduce((a,b)=>a+ITEMS[b.id].p*b.n,0);let h='<h2>Versandkiste</h2>';
+ if(!idxs.length)h+='<p>In deinem Rucksack ist gerade nichts, was du verkaufen kannst.</p>';
+ else{h+='<p class="hint" style="margin:0 0 6px">Tippe alles an, was du verkaufen möchtest. Werkzeuge bleiben immer bei dir. Über Nacht holt der Händler die Kiste ab und du bekommst das Gold.</p><div class="binsel">'
+  +idxs.map(i=>{const s=P.inv[i],it=ITEMS[s.id],on=binSel.has(i);return '<button class="bs'+(on?' on':'')+'" data-bsel="'+i+'" title="'+it.n+'"><img alt="" src="'+icon(s.id).url+'"><b>'+s.n+'</b><small>'+it.p*s.n+' g</small>'+(on?'<i>✓</i>':'')+'</button>';}).join('')+'</div>'
+  +'<div class="row" style="margin:8px 0 0;justify-content:space-between;align-items:center"><span><button class="btn" id="bin-all">'+(binSel.size===idxs.length?'Nichts auswählen':'Alles auswählen')+'</button></span><span style="font-size:21px">Ausgewählt: <b style="font-weight:400;color:#8a1a3a">'+binSel.size+' · '+binSum([...binSel])+' g</b></span></div>';}
+ if(G.bin.length)h+='<p class="hint" style="margin:8px 0 0">Schon in der Kiste: '+G.bin.map(b=>b.n+'× '+ITEMS[b.id].n).join(', ')+' ('+inBin+' g) <button class="btn" id="bin-back" style="font-size:16px;padding:2px 8px">Zurücknehmen</button></p>';
+ h+='<div class="row end"><button class="btn" data-close>Abbrechen</button><button class="btn" id="bin-go"'+(binSel.size?'':' disabled')+'>In die Kiste legen</button></div>';
+ $('binbox').innerHTML=h;}
+function ship(){binSel=new Set();const s=P.inv[P.sel];if(sellable(s))binSel.add(P.sel);renderBin();openM('m-bin');}
+$('binbox').addEventListener('click',e=>{const b=e.target.closest('[data-bsel]');if(b){const i=+b.dataset.bsel;binSel.has(i)?binSel.delete(i):binSel.add(i);sfx('pick');renderBin();return;}
+ if(e.target.id==='bin-all'){const idxs=[];P.inv.forEach((s,i)=>{if(i<P.invSize&&sellable(s))idxs.push(i);});binSel=binSel.size===idxs.length?new Set():new Set(idxs);renderBin();return;}
+ if(e.target.id==='bin-back'){const left=[];for(const it of G.bin){if(canAdd(it.id))add(it.id,it.n,true);else left.push(it);}G.bin=left;refreshBar();toast(left.length?'Rucksack voll! Ein Teil bleibt in der Kiste.':'Alles zurück im Rucksack.');renderBin();return;}
+ if(e.target.id==='bin-go'){let n=0,g=0;for(const i of[...binSel].sort((a,b)=>a-b)){const s=P.inv[i];if(!sellable(s))continue;G.bin.push({id:s.id,n:s.n});n+=s.n;g+=ITEMS[s.id].p*s.n;P.inv[i]=null;}
+  binSel=new Set();refreshBar();sfx('coin');closeM();toast(n+(n===1?' Sache':' Sachen')+' in die Versandkiste gelegt. Morgen früh gibt es '+g+' g!');}});
 
 window.KH={HK,icon16,I32,ITEMS,musRender,get MUS(){return MUS},SONGS,icon,insSpr,spr,addSecret,addLore,get BUGS(){return BUGS},INSDATA,openMuseum,quizOffer,quizNew,makeQ,mineGen,openSecret,checkBadges,BADGES,netSwing,get DQ(){return DQ},gift,npcAt,target,openLetter,openBoard,get festToday(){return festToday},newQuest,checkHeartMail,sendMail,get HOUSE(){return HOUSE},enterHouse,openAnimals,doBuild,BUILDS,get anis(){return anis},setupBuildings,get pet(){return pet},openCreator,renderSlots,parentGate,get SET(){return SET},setPlayMin:m=>{playMs=m*60000-500;},get G(){return G},P,crops,soil,get objects(){return objects},get M(){return M},enterMine,leaveMine,hurt,get npcs(){return npcs},endDay,showSummary,openShop,castRod,fishPress,get FI(){return FI},interact,useTool,talk};
 newGame();applyTheme();state='title';updTitleBtns();
