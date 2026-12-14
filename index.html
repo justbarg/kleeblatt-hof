@@ -170,7 +170,7 @@ body.xmas .tb{background:#c8302a;border-color:#6a1010}body.xmas #tE{background:#
 <small>Ein eigenes Spiel, inspiriert von klassischen Bauernhof-Rollenspielen.</small>
 </div></div>
 <style>
-.slots{display:grid;gap:8px}#slotbox.who .sb .btn:not([data-sl="play"]):not([data-sl="create"]){display:none}
+.slots{display:grid;gap:8px;max-height:calc(100vh - 150px);overflow-y:auto}#slotbox.who .sb .btn:not([data-sl="play"]):not([data-sl="create"]){display:none}
 .slotc{display:flex;gap:12px;align-items:center;background:#efdcae;border-radius:6px;padding:8px 10px;flex-wrap:wrap}
 .slotc img{width:48px;height:72px;image-rendering:pixelated;background:#e8d3a0;border:3px solid #b88a55;border-radius:4px}
 .slotc .si{flex:1;display:flex;flex-direction:column;font-size:20px;min-width:150px}.slotc .si b{font-weight:400;font-size:26px;color:var(--wood2)}
@@ -295,7 +295,7 @@ button.vs{cursor:pointer}
 {
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
-const T=16,SK0='kleeblatt-hof-save-',NSLOT=4,SLOTS=[1,2,3,4];let slot=1;const slotKey=i=>SK0+i;let W=64,H=48;
+const T=16,SK0='kleeblatt-hof-save-',NSLOT=5,SLOTS=[1,2,3,4,5],TESTSLOT=5;let slot=1;const slotKey=i=>SK0+i;let W=64,H=48;
 let S=3,camX=0,camY=0,state='title',titleT=0;
 function resize(){cv.width=innerWidth;cv.height=innerHeight;S=Math.max(2,Math.round(Math.min(innerWidth/(T*24),innerHeight/(T*14))));}
 addEventListener('resize',resize);resize();
@@ -1502,10 +1502,11 @@ function saveInfo(i){const d=readSlot(i);return d&&d.G?(d.G.name?esc(d.G.name)+'
 let slotMode='new';
 function renderSlots(){let h='<h2>'+(slotMode==='new'?'Neues Spiel: Wähle einen Platz':slotMode==='who'?'Wer spielt heute?':'Spielstände')+'</h2><div class="slots">';
  for(let i=1;i<=NSLOT;i++){const d=readSlot(i);
-  if(d&&d.G){const g=d.G;h+='<div class="slotc"><img alt="" src="'+charPreview(g.look||defLook())+'"><div class="si"><b>'+esc(g.name||('Spielstand '+i))+'</b><span>'+esc(g.farm||'Kleeblatt-Hof')+'</span><span class="hint">'+WD[(g.day-1)%7]+', '+g.day+'. '+SEAS[g.season]+', Jahr '+g.year+' · '+((d.P&&d.P.gold)||0).toLocaleString('de-DE')+' g</span></div><div class="sb"><button class="btn" data-sl="play" data-i="'+i+'">Spielen</button><button class="btn" data-sl="new" data-i="'+i+'">Neu beginnen</button><button class="btn" data-sl="exp" data-i="'+i+'">Sichern</button><button class="btn" data-sl="imp" data-i="'+i+'">Code laden</button><button class="btn" data-sl="del" data-i="'+i+'">Löschen</button></div></div>';}
-  else h+='<div class="slotc"><div class="si"><b>Platz '+i+'</b><span class="hint">frei</span></div><div class="sb"><button class="btn" data-sl="create" data-i="'+i+'">Neues Spiel</button><button class="btn" data-sl="imp" data-i="'+i+'">Code laden</button></div></div>';}
+  if(d&&d.G){const g=d.G;h+='<div class="slotc"><img alt="" src="'+charPreview(g.look||defLook())+'"><div class="si"><b>'+esc(g.name||('Spielstand '+i))+(g.pinH?' 🔒':'')+(i===TESTSLOT?' <span class="hint">(Testplatz)</span>':'')+'</b><span>'+esc(g.farm||'Kleeblatt-Hof')+'</span><span class="hint">'+WD[(g.day-1)%7]+', '+g.day+'. '+SEAS[g.season]+', Jahr '+g.year+' · '+((d.P&&d.P.gold)||0).toLocaleString('de-DE')+' g</span></div><div class="sb"><button class="btn" data-sl="play" data-i="'+i+'">Spielen</button><button class="btn" data-sl="new" data-i="'+i+'">Neu beginnen</button><button class="btn" data-sl="exp" data-i="'+i+'">Sichern</button><button class="btn" data-sl="imp" data-i="'+i+'">Code laden</button><button class="btn" data-sl="del" data-i="'+i+'">Löschen</button></div></div>';}
+  else h+='<div class="slotc"><div class="si"><b>'+(i===TESTSLOT?'Testplatz':'Platz '+i)+'</b><span class="hint">frei</span></div><div class="sb"><button class="btn" data-sl="create" data-i="'+i+'">Neues Spiel</button><button class="btn" data-sl="imp" data-i="'+i+'">Code laden</button></div></div>';}
  h+='</div><div class="row end"><button class="btn" data-sl="x">Zurück</button></div>';$('slotbox').innerHTML=h;$('slotbox').classList.toggle('who',slotMode==='who');onTop('m-slots');}
 $('slotbox').addEventListener('click',e=>{const b=e.target.closest('[data-sl]');if(!b)return;const a=b.dataset.sl,i=+b.dataset.i;
+ if(a!=='x'&&a!=='create'&&!b.dataset.ok&&slotPinH(i)){slotPinAsk(i,()=>{b.dataset.ok=1;b.click();});return;}delete b.dataset.ok;
  if(a==='x')offTop('m-slots');else if(a==='play'){offTop('m-slots');playSlot(i);}else if(a==='create')openCreator('new',i);
  else if(a==='new')nwStep(1,i,'new');else if(a==='del')nwStep(1,i,'del');else if(a==='imp')openBackup('imp',i);else if(a==='exp')openBackup('exp',i);});
 let nwSlot=1,nwKind='new';
@@ -1526,7 +1527,7 @@ function startNew(i,o){slot=i||slot;setLast(slot);try{localStorage.removeItem(pt
  '»Am schönsten ist es, wenn du deine Abenteuer auch draußen erlebst. Und denk dran: Sei lieb und artig und verkloppe deine Geschwister nicht! In Liebe, deine Königen«','Tipp: Hacke den Boden auf, pflanze die Radieschen-Samen und gieße sie jeden Tag. Leg die Ernte in die Versandkiste neben dem Haus. H zeigt die Steuerung.']);}
 $('b-new').onclick=()=>{slotMode='new';renderSlots();};
 $('b-slots').onclick=()=>{slotMode='manage';renderSlots();};
-$('b-cont').onclick=()=>{const have=SLOTS.filter(i=>hasSave(i));if(have.length===1)playSlot(have[0]);else{slotMode=have.length?'who':'manage';renderSlots();}};
+$('b-cont').onclick=()=>{const have=SLOTS.filter(i=>hasSave(i));if(have.length===1){const i=have[0];if(slotPinH(i))slotPinAsk(i,()=>playSlot(i));else playSlot(i);}else{slotMode=have.length?'who':'manage';renderSlots();}};
 
 /* ---------- Figur gestalten ---------- */
 let CR=null,crMode='new',crSlot=1,crTimer=0,crDir=0;
@@ -1539,6 +1540,7 @@ function renderCreator(){const L=CR.look,p=CR.pet,crown=G&&G.unlock&&G.unlock.kr
  $('crbox').innerHTML='<h2>'+(crMode==='new'?'Gestalte deine Figur':'Figur &amp; Haustier')+'</h2><div class="crg"><div class="crp"><canvas id="cr-prev" width="64" height="96"></canvas><canvas id="cr-pet" width="48" height="48"></canvas></div><div class="crf">'
  +'<label>Dein Name<input id="cr-name" maxlength="14" value="'+esc(CR.name)+'" placeholder="z. B. Mia"></label>'
  +'<label>Name deines Hofs<input id="cr-farm" maxlength="18" value="'+esc(CR.farm)+'"></label>'
+ +(crMode==='new'?'<label>Geheime PIN (4 Ziffern, freiwillig)<input id="cr-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" value="'+esc(CR.pin||'')+'" placeholder="leer = ohne PIN"></label><p class="hint" style="margin:0">Mit PIN kann nur, wer sie kennt, diesen Spielstand spielen, löschen oder neu beginnen.</p>':'')
  +'<div class="crl">Haut</div>'+swr('skin',SKIN,L.skin)+'<div class="crl">Haare</div>'+swr('hair',HAIRC,L.hair)+opr('style',STYLES,L.style)
  +'<div class="crl">Oberteil</div>'+swr('shirt',SHIRTC,L.shirt)+'<div class="crl">Hose</div>'+swr('pants',PANTSC,L.pants)
  +'<div class="crl">Kopfbedeckung</div>'+opr('hat',HATS.filter(h=>h[0]!=='krone'||crown||L.hat==='krone'),L.hat)
@@ -1549,13 +1551,14 @@ function renderCreator(){const L=CR.look,p=CR.pet,crown=G&&G.unlock&&G.unlock.kr
 function drawCrPrev(){const c=$('cr-prev');if(!c||!CR)return;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,64,96);g.drawImage(charFrames(lookCol(CR.look))[crDir][0],0,0,64,96);
  const pc=$('cr-pet'),pg=pc.getContext('2d');pg.imageSmoothingEnabled=false;pg.clearRect(0,0,48,48);pg.drawImage(mk(16,16,gg=>drawPetSpr(gg,CR.pet.type,CR.pet.col,crDir,0)),0,0,48,48);}
 $('crbox').addEventListener('click',e=>{const b=e.target.closest('[data-k]');
- if(b){CR.name=$('cr-name').value;CR.farm=$('cr-farm').value;CR.pet.name=$('cr-pname').value;const k=b.dataset.k,v=b.dataset.v;
+ if(b){CR.name=$('cr-name').value;if($('cr-pin'))CR.pin=$('cr-pin').value;CR.farm=$('cr-farm').value;CR.pet.name=$('cr-pname').value;const k=b.dataset.k,v=b.dataset.v;
   if(k==='ptype'){if(['Bello','Minka',''].includes(CR.pet.name.trim()))CR.pet.name=v==='hund'?'Bello':'Minka';CR.pet.type=v;CR.pet.col=0;}else if(k==='pcol')CR.pet.col=+v;else if(k==='style'||k==='hat')CR.look[k]=v;else CR.look[k]=+v;renderCreator();return;}
  if(e.target.id==='cr-x'){offTop('m-create');return;}
  if(e.target.id==='cr-ok'){const name=$('cr-name').value.trim().slice(0,14),farm=$('cr-farm').value.trim().slice(0,18)||'Kleeblatt-Hof',pn=$('cr-pname').value.trim().slice(0,12)||(CR.pet.type==='hund'?'Bello':'Minka');
   if(!name){const n=$('cr-name');n.placeholder='Bitte gib deinen Namen ein';n.focus();return;}
-  CR.pet.name=pn;
-  if(crMode==='new')startNew(crSlot,{name,farm,look:CR.look,pet:{...CR.pet,love:0}});
+  CR.pet.name=pn;const pin=$('cr-pin')?$('cr-pin').value.trim():'';
+  if(pin&&!/^[0-9]{4}$/.test(pin)){const p=$('cr-pin');p.value='';p.placeholder='Genau 4 Ziffern oder leer';p.focus();return;}
+  if(crMode==='new'){CR.pin='';startNew(crSlot,{name,farm,look:CR.look,pet:{...CR.pet,love:0}});if(pin){G.pinH=pinHash(pin);save();}}
   else{G.name=name;G.farm=farm;G.look=CR.look;G.pet={...CR.pet,love:G.pet.love||0,day:G.pet.day};pFrames=charFrames(playerCol());petFramesBuild();offTop('m-create');closeM();save();toast('Gespeichert. Schick siehst du aus!');}}});
 $('b-look').onclick=()=>{closeM();openCreator('edit');};
 
@@ -1564,12 +1567,19 @@ let SET={remind:'std',limit:0,diff:'leicht'};try{Object.assign(SET,JSON.parse(lo
 function saveSet(){try{localStorage.setItem('kleeblatt-hof-settings',JSON.stringify(SET));}catch(e){}}
 function remindList(){const r=SET.remind;if(r==='aus')return[];if(r==='std')return[15,30,45];const n=+r||15,a=[];for(let m=n;m<=300;m+=n)a.push(m);return a;}
 let gateFn=null;const PARENT_PIN='4242';
+function pinHash(p){let h=2166136261;for(const c of 'kleeblatt-'+p)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h.toString(36);}
+function slotPinH(i){const d=readSlot(i);return d&&d.G&&d.G.pinH||null;}
+let spFn=null,spSlot=0;
+function slotPinAsk(i,fn,msg){spFn=fn;spSlot=i;const d=readSlot(i),nm=d&&d.G&&d.G.name||('Platz '+i);
+ $('gatebox').innerHTML='<h2>🔒 '+esc(nm)+'</h2><p style="margin:4px 0">Dieser Spielstand hat eine geheime PIN:</p><input id="sp-in" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" style="font-size:34px;letter-spacing:12px;text-align:center;width:170px"><p class="hint" id="gate-msg" style="min-height:22px;margin:6px 0;color:#a83a2a">'+(msg||'')+'</p><p class="hint" style="margin:0 0 8px">PIN vergessen? Mama oder Papa können mit der Eltern-PIN öffnen.</p><div class="row" style="justify-content:center"><button class="btn" id="sp-x">Abbrechen</button><button class="btn" id="sp-ok">Weiter</button></div>';
+ onTop('m-gate');setTimeout(()=>$('sp-in').focus(),60);}
+function slotPinCheck(){const v=$('sp-in').value.trim();if(pinHash(v)===slotPinH(spSlot)||v===PARENT_PIN){offTop('m-gate');const f=spFn;spFn=null;if(f)f();}else{sfx&&sfx('bump');slotPinAsk(spSlot,spFn,'Falsche PIN. Probier es noch einmal.');}}
 function parentGate(fn,msg){gateFn=fn;
  $('gatebox').innerHTML='<h2>Eltern-Bereich</h2><p style="margin:4px 0">Bitte gib die Eltern-PIN ein:</p><input id="gate-in" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" style="font-size:34px;letter-spacing:12px;text-align:center;width:170px"><p class="hint" id="gate-msg" style="min-height:22px;margin:6px 0;color:#a83a2a">'+(msg||'')+'</p><div class="row" style="justify-content:center"><button class="btn" id="gate-x">Abbrechen</button><button class="btn" id="gate-ok">Weiter</button></div>';
  onTop('m-gate');setTimeout(()=>$('gate-in').focus(),60);}
 function gateCheck(){if($('gate-in').value.trim()===PARENT_PIN){offTop('m-gate');const f=gateFn;gateFn=null;if(f)f();}else parentGate(gateFn,'Falsche PIN. Bitte noch einmal.');}
-$('gatebox').addEventListener('click',e=>{if(e.target.id==='gate-ok')gateCheck();if(e.target.id==='gate-x'){offTop('m-gate');gateFn=null;}});
-$('gatebox').addEventListener('keydown',e=>{if(e.key==='Enter')gateCheck();if(e.key==='Escape'){offTop('m-gate');gateFn=null;}});
+$('gatebox').addEventListener('click',e=>{if(e.target.id==='sp-ok')slotPinCheck();if(e.target.id==='sp-x'){offTop('m-gate');spFn=null;}if(e.target.id==='gate-ok')gateCheck();if(e.target.id==='gate-x'){offTop('m-gate');gateFn=null;}});
+$('gatebox').addEventListener('keydown',e=>{if($('sp-in')){if(e.key==='Enter')slotPinCheck();if(e.key==='Escape'){offTop('m-gate');spFn=null;}return;}if(e.key==='Enter')gateCheck();if(e.key==='Escape'){offTop('m-gate');gateFn=null;}});
 const selRow=(lbl,k,arr)=>'<label class="prow">'+lbl+'<select data-set="'+k+'">'+arr.map(([v,n])=>'<option value="'+v+'"'+(String(SET[k])===String(v)?' selected':'')+'>'+n+'</option>').join('')+'</select></label>';
 function renderParent(){$('parbox').innerHTML='<h2>Eltern-Bereich</h2><p class="hint" style="margin:0 0 6px">Die Einstellungen gelten für alle Spielstände. Hinweise und Limit zählen für jeden Spielstand einzeln, pro Tag.</p>'
  +selRow('Spielzeit-Hinweise','remind',[['std','nach 15, 30 und 45 Minuten'],['10','alle 10 Minuten'],['20','alle 20 Minuten'],['30','alle 30 Minuten'],['aus','aus']])

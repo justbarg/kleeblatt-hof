@@ -58,7 +58,7 @@ Weihnachtsbaum mit Geschenken, zwei Marktstände (Lebkuchen!) und Schneemänner.
 sind Elfen und haben eigene Weihnachtssätze. Die Einstellung bleibt auf dem Gerät gespeichert, der Spielstand ist davon unabhängig.
 
 ## Spielstände und Eltern-Bereich
-- **Vier Spielstände, einer pro Kind.** „Weiterspielen“ fragt „Wer spielt heute?“, sobald mehrere Spielstände da sind. Beim Start gestaltest du deine Figur, deinen Hof und dein Haustier.
+- **Fünf Spielstände: vier für die Kinder und ein Testplatz.** Beim Erstellen kann jedes Kind eine geheime 4-stellige PIN festlegen. Dann lässt sich der Spielstand nur mit dieser PIN spielen, löschen oder neu beginnen; die Eltern-PIN öffnet jeden Spielstand. „Weiterspielen“ fragt „Wer spielt heute?“, sobald mehrere Spielstände da sind. Beim Start gestaltest du deine Figur, deinen Hof und dein Haustier.
 - **Spielstand sichern:** als Code zum Kopieren oder als Datei. So lässt er sich auf ein anderes Gerät übertragen.
 - Der **Eltern-Bereich** ist mit einer Eltern-PIN geschützt. Dort stellst du die Spielzeit-Hinweise, ein Spielzeit-Limit und die Schwierigkeit der Rätsel ein. Hinweise und Limit zählen für jeden Spielstand einzeln und beginnen jeden Tag neu.
 
@@ -78,5 +78,5 @@ Gezählt wird echte Zeit ab „Neues Spiel“ oder „Weiterspielen“, nicht au
 die Meldung erscheint direkt danach.
 
 ## Updates
-Nach einer Änderung an `index.html` in `sw.js` die Versionsnummer `kleeblatt-hof-v23` erhöhen,
+Nach einer Änderung an `index.html` in `sw.js` die Versionsnummer `kleeblatt-hof-v26` erhöhen,
 damit installierte Geräte die neue Version laden.
