@@ -65,13 +65,11 @@ sind Elfen und haben eigene Weihnachtssätze. Die Einstellung bleibt auf dem Ger
 ## Steuerung
 | | Tastatur/Maus | Touch |
 |---|---|---|
-| Laufen | WASD / Pfeiltasten | Daumen irgendwo links unten aufsetzen und ziehen, oder Ziel antippen (läuft um Hindernisse herum) |
-| Werkzeug benutzen | Leertaste / Linksklick | Braune Taste (zeigt das Werkzeug) oder Nachbarfeld antippen, gedrückt halten wiederholt |
-| Reden, ernten, Türen | E / Rechtsklick | Grüne Taste (zeigt z. B. „Reden“, „Ernten“) oder Ziel antippen |
-| Schenken | F | „Geben“ (erscheint, wenn jemand vor dir steht) |
+| Laufen | WASD / Pfeiltasten | Joystick links oder Ziel antippen |
+| Werkzeug benutzen | Leertaste / Linksklick | „Benutzen“ oder Nachbarfeld antippen |
+| Reden, ernten, Türen | E / Rechtsklick | „Aktion“ |
+| Schenken | F | „Geben“ |
 | Rucksack & Handwerk | I / Tab | „Tasche“ |
-
-Im Menü gibt es für Touch-Geräte: Joystick rechts (Linkshänder), große Tasten und Vibration (Android).
 
 ## Spielzeit-Hinweis
 Nach 15, 30 und 45 Minuten durchgehender Spielzeit erscheint die Meldung „Du hast schon XX Minuten gespielt.“
@@ -80,5 +78,5 @@ Gezählt wird echte Zeit ab „Neues Spiel“ oder „Weiterspielen“, nicht au
 die Meldung erscheint direkt danach.
 
 ## Updates
-Nach einer Änderung an `index.html` in `sw.js` die Versionsnummer `kleeblatt-hof-v24` erhöhen,
+Nach einer Änderung an `index.html` in `sw.js` die Versionsnummer `kleeblatt-hof-v23` erhöhen,
 damit installierte Geräte die neue Version laden.
