@@ -248,7 +248,7 @@ button.vs{cursor:pointer}
 <div id="m-ask" class="modal"><div class="box panel ask" id="askbox"></div></div>
 <div id="m-sum" class="modal" style="background:rgba(10,13,20,.85)"><div class="box panel sum" id="sumbox"></div></div>
 <div id="m-menu" class="modal"><div class="box panel ask"><h2>Pause</h2><div class="col" style="display:flex;flex-direction:column;gap:10px;align-items:center">
-<button class="btn" data-close>Weiterspielen</button><button class="btn" id="b-save">Speichern</button><button class="btn" id="b-look">Figur &amp; Haustier</button><button class="btn" id="b-backup">Spielstand sichern</button><button class="btn" id="b-parent2">Eltern-Bereich</button><button class="btn" id="b-help2">Steuerung</button><button class="btn" id="b-xmas2">Weihnachts-Design: aus</button><button class="btn" id="b-music">Musik: an</button><button class="btn" id="b-mute">Ton: an</button><button class="btn" id="b-quit">Zum Titelbild</button></div></div></div>
+<button class="btn" data-close>Weiterspielen</button><button class="btn" id="b-save">Speichern</button><button class="btn" id="b-look">Figur &amp; Haustier</button><button class="btn" id="b-backup">Spielstand sichern</button><button class="btn" id="b-parent2">Eltern-Bereich</button><button class="btn" id="b-help2">Steuerung</button><button class="btn tonly" id="b-tside">Joystick: links</button><button class="btn tonly" id="b-tbig">Tasten: normal</button><button class="btn tonly" id="b-tvib">Vibration: an</button><button class="btn" id="b-xmas2">Weihnachts-Design: aus</button><button class="btn" id="b-music">Musik: an</button><button class="btn" id="b-mute">Ton: an</button><button class="btn" id="b-quit">Zum Titelbild</button></div></div></div>
 <style>
 .gem{width:min(640px,94vw);font-size:21px;line-height:1.2}
 .gemhead{display:flex;gap:18px;align-items:center;margin-bottom:8px}
@@ -273,7 +273,7 @@ button.vs{cursor:pointer}
 <dt>1 – 0 / Mausrad</dt><dd>Werkzeugleiste wechseln</dd>
 <dt>I oder Tab</dt><dd>Rucksack, Handwerk, Freundschaften</dd>
 <dt>Esc</dt><dd>Pause-Menü · M: Ton an/aus</dd>
-<dt>Touch</dt><dd>Joystick links: laufen. „Benutzen“: Werkzeug. „Aktion“: sprechen, ernten, Türen. Auf ein Nachbarfeld tippen benutzt es direkt. Weiter weg tippen: dorthin laufen.</dd>
+<dt>Touch</dt><dd>Laufen: Daumen irgendwo in die linke untere Ecke legen und ziehen – der Joystick kommt mit. Weit weg tippen: Du läufst um Hindernisse herum dorthin. Tippst du auf eine Person, Kiste, Tür oder reife Pflanze, wird sie gleich benutzt. Die braune Taste zeigt dein Werkzeug (z. B. „Gießen“) – gedrückt halten wiederholt. Die grüne Taste zeigt, was passiert („Reden“, „Ernten“, „Öffnen“). Nachbarfeld antippen benutzt es direkt, gedrückt halten wiederholt. „Geben“ erscheint, wenn jemand vor dir steht. Im Menü: Joystick rechts für Linkshänder, große Tasten, Vibration.</dd>
 </dl>
 <h3>So geht's</h3>
 <p style="margin:4px 0">Boden mit der Hacke lockern, Samen pflanzen und jeden Tag gießen. Reife Pflanzen mit E ernten. An der Versandkiste neben deinem Haus wählst du mit E alles aus, was du verkaufen möchtest: Über Nacht wird alles bezahlt. Daneben steht die Lagerkiste: Dort kannst du Werkzeuge und Vorräte aufbewahren, damit im Rucksack Platz bleibt. Werkzeuge kosten Energie. Iss etwas oder schlafe in deinem Bett. Um 2 Uhr nachts fällst du vor Müdigkeit um.</p>
@@ -1266,11 +1266,7 @@ const tileAt=(sx,sy)=>({x:Math.floor((sx+camX)/S/T),y:Math.floor((sy+camY)/S/T)}
 function canInteract(x,y){if(petAt(x,y))return true;for(const h of HK.canInteract||[])if(h(x,y))return true;const cx=(x+.5)*T,cy=(y+.5)*T;if(npcs.some(n=>n.vis&&Math.hypot(n.x-cx,(n.y-6)-cy)<15))return true;
  const k=K(x,y),o=objects.get(k),c=onFarm()?crops.get(k):null;if(o&&['ladder','up','chest','reuse'].includes(o.t))return true;if(xdAt(x,y)){const sl=P.inv[P.sel];return !(xmap.get(K(x,y)).d.t==='snowman'&&sl&&sl.id==='pick');}if(c&&!c.dead&&c.d>=CROPS[c.c].days)return true;if(o&&(o.t==='forage'||o.t==='bin'))return true;
  const b=bAt(x,y);return !!(b&&b.door&&b.door.x===x&&b.door.y===y);}
-cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;e.preventDefault();enableTouch();
- if(DQ){nextLine();return;}if(state!=='play'||modalOn())return;if(FI){fishPress();return;}
- const m=tileAt(e.clientX,e.clientY),p=ptile();
- if(Math.abs(m.x-p.x)<=1&&Math.abs(m.y-p.y)<=1){if(m.x===p.x&&m.y===p.y)return;P.goal=null;if(canInteract(m.x,m.y))interact(m);else useTool(m);}
- else{P.goal={x:(e.clientX+camX)/S,y:Math.max(T,(e.clientY+camY)/S+6)};}});
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;e.preventDefault();enableTouch();touchTap(e);});
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
 function toggleMute(){mute=!mute;$('b-mute').textContent='Ton: '+(mute?'aus':'an');toast(mute?'Ton aus':'Ton an');if(!mute&&typeof musEnsure==='function')musEnsure();}
 /*TITLE_LOGIC*/
@@ -1292,7 +1288,7 @@ function update(dt){
  if(!P.busy&&!DQ){if(keys.a||keys.arrowleft)mx--;if(keys.d||keys.arrowright)mx++;if(keys.w||keys.arrowup)my--;if(keys.s||keys.arrowdown)my++;
   if(mx||my)P.goal=null;
   else if(joy.x||joy.y){mx=joy.x;my=joy.y;mag=Math.min(1,Math.hypot(mx,my));P.goal=null;}
-  else if(P.goal){const gx=P.goal.x-P.x,gy=P.goal.y-P.y;if(Math.hypot(gx,gy)<2.5)P.goal=null;else{mx=gx;my=gy;}}}
+  else if(P.goal){const gx=P.goal.x-P.x,gy=P.goal.y-P.y;if(Math.hypot(gx,gy)<2.5)P.goal=tpNext();if(P.goal){mx=P.goal.x-P.x;my=P.goal.y-P.y;}}}
  P.moving=!!(mx||my);
  if(P.moving){const l=Math.hypot(mx,my),sp=(keys.shift?105:joy.id!==null?90:80)*mag*(P.energy<10?.7:1)*dt;const ox=P.x,oy=P.y,nx=P.x+mx/l*sp,ny=P.y+my/l*sp;
   if(canStand(nx,P.y))P.x=nx;if(canStand(P.x,ny))P.y=ny;
@@ -2982,7 +2978,188 @@ $('binbox').addEventListener('click',e=>{const b=e.target.closest('[data-lg]');i
 HK.on('interact',(x,y)=>{if(!onFarm())return false;const o=objects.get(K(x,y));if(o&&o.t==='lager'){sfx('pick');openLager();return true;}return false;});
 HK.on('canInteract',(x,y)=>{if(!onFarm())return false;const o=objects.get(K(x,y));return !!(o&&o.t==='lager');});
 
-window.KH={HK,icon16,I32,ITEMS,musRender,get MUS(){return MUS},SONGS,icon,insSpr,spr,addSecret,addLore,get BUGS(){return BUGS},INSDATA,openMuseum,quizOffer,quizNew,makeQ,mineGen,openSecret,checkBadges,BADGES,netSwing,get DQ(){return DQ},gift,npcAt,target,openLetter,openBoard,get festToday(){return festToday},newQuest,checkHeartMail,sendMail,get HOUSE(){return HOUSE},enterHouse,openAnimals,doBuild,BUILDS,get anis(){return anis},setupBuildings,get pet(){return pet},openCreator,renderSlots,parentGate,get SET(){return SET},setPlayMin:m=>{playMs=m*60000-500;},get G(){return G},P,crops,soil,get objects(){return objects},get M(){return M},enterMine,leaveMine,hurt,get npcs(){return npcs},endDay,showSummary,openShop,castRod,fishPress,get FI(){return FI},interact,useTool,talk};
+/* ===== Touch 2.0 (s11): schwebender Joystick, Wegsuche, Kontext-Tasten, Halten zum Wiederholen ===== */
+const TSET=(()=>{const d={left:0,big:0,vib:1};try{return Object.assign(d,JSON.parse(localStorage.getItem('kleeblatt-hof-touch')||'{}'));}catch(e){return d;}})();
+function tsSave(){try{localStorage.setItem('kleeblatt-hof-touch',JSON.stringify(TSET));}catch(e){}}
+function buzz(ms){if(!TSET.vib)return;try{if(navigator.vibrate)navigator.vibrate(ms||8);}catch(e){}}
+const isTouch=()=>document.body.classList.contains('touch');
+document.body.insertAdjacentHTML('beforeend','<style>'+
+ '#jzone,#jzone2{position:fixed;z-index:7;touch-action:none}'+
+ '#joy{pointer-events:none;opacity:.55;transition:opacity .2s}#joy.act{opacity:1;transition:none}#joy.home{transition:left .15s,top .15s,opacity .2s}'+
+ '#knob{transition:transform .08s}#joy.act #knob{transition:none}'+
+ '.tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:hidden}'+
+ '.tb img{image-rendering:pixelated;width:46%;height:46%;pointer-events:none}.tb span{pointer-events:none;font-size:var(--fs,16px);white-space:nowrap}'+
+ '.tb.dn{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35);filter:brightness(1.15)}'+
+ '.tb.dim{opacity:.55}#tF.hide{display:none}#tM{flex-direction:row}'+
+ 'body.touch #bar .slot{width:var(--sl,40px);height:var(--sl,40px)}body.touch #bar .slot img{width:calc(var(--sl,40px)*.74);height:calc(var(--sl,40px)*.74)}'+
+ 'body:not(.touch) .tonly{display:none!important}'+
+ '</style>');
+/* Knöpfe ohne alte Listener neu anlegen */
+for(const id of['tA','tE','tI','tF','tM']){const o=$(id),n=o.cloneNode(true);o.replaceWith(n);}
+$('tA').innerHTML='<img id="tAi" alt=""><span id="tAl">Benutzen</span>';
+$('tE').innerHTML='<span id="tEl">Aktion</span>';
+$('tI').innerHTML='<img id="tIi" alt=""><span>Tasche</span>';
+$('tF').innerHTML='<span>Geben</span>';$('tF').classList.add('hide');
+for(const z of['jzone2','jzone']){const d=document.createElement('div');d.id=z;$('touch').prepend(d);}
+const tProbe=document.createElement('div');tProbe.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(tProbe);
+function insets(){const s=getComputedStyle(tProbe);return{t:parseFloat(s.paddingTop)||0,r:parseFloat(s.paddingRight)||0,b:parseFloat(s.paddingBottom)||0,l:parseFloat(s.paddingLeft)||0};}
+const ICU={};function iconURL(k){if(!ICU[k]){try{const r=icon(k);ICU[k]=r.url||(r.toDataURL?r.toDataURL():'');}catch(e){ICU[k]='';}}return ICU[k];}
+
+/* ---------- Layout ---------- */
+const JS={home:{x:90,y:300},r:64,cx:0,cy:0};
+function joyPlace(x,y){const J=$('joy');J.style.left=Math.round(x-JS.r)+'px';J.style.top=Math.round(y-JS.r)+'px';J.style.bottom='auto';J.style.right='auto';}
+function tLayout(){if(!isTouch())return;
+ const w=innerWidth,h=innerHeight,ins=insets(),big=TSET.big?1.15:1,L=!!TSET.left,m=12;
+ const A=Math.round(Math.max(70,Math.min(96,h*.21))*big),E=Math.round(A*.8),Sm=Math.round(A*.62),J=Math.round(Math.max(110,Math.min(150,h*.34))*big);
+ const J0=$('joy');J0.style.width=J0.style.height=J+'px';JS.r=J/2;const kb=Math.round(J*.42);const kn=$('knob');kn.style.width=kn.style.height=kb+'px';kn.style.margin=(-kb/2)+'px 0 0 '+(-kb/2)+'px';
+ JS.home={x:L?w-ins.r-m-J/2:ins.l+m+J/2,y:h-ins.b-m-J/2};if(joy.id===null)joyPlace(JS.home.x,JS.home.y);
+ /* Werkzeugleiste zwischen Joystick und Tasten */
+ let horiz=false,leftRes,rightRes,avail,sl,rows;
+ for(const hz of[false,true]){horiz=hz;leftRes=J+m+10;rightRes=A+m+10+(hz?E+8:0);avail=w-ins.l-ins.r-leftRes-rightRes;
+  sl=Math.floor(avail/10-4);rows=1;if(sl<34){rows=2;sl=Math.floor(avail/5-4);}sl=Math.max(30,Math.min(46,sl));
+  const bhE=rows*(sl+3)+12,EbE=Math.max(m+A*.55,8+bhE+8);if(hz||EbE+E+10+Sm<=h-ins.t-ins.b-160)break;}
+ const bar=$('bar');bar.style.setProperty('--sl',sl+'px');bar.style.transform='none';bar.style.bottom=(ins.b+8)+'px';
+ if(rows===2){bar.style.display='grid';bar.style.gridTemplateColumns='repeat(5,'+sl+'px)';}else{bar.style.display='';bar.style.gridTemplateColumns='';}
+ const bw=bar.getBoundingClientRect().width||(rows===2?5:10)*(sl+3)+12,bh=bar.getBoundingClientRect().height||rows*(sl+3)+12;
+ bar.style.left=Math.round(ins.l+(L?rightRes:leftRes)+Math.max(0,(avail-bw)/2))+'px';
+ /* Tasten */
+ const side=(el,off,bottom,size,fs)=>{el.style.width=el.style.height=Math.round(size)+'px';el.style.bottom=Math.round(ins.b+bottom)+'px';el.style.top='auto';el.style.setProperty('--fs',fs+'px');
+  if(L){el.style.left=Math.round(ins.l+off)+'px';el.style.right='auto';}else{el.style.right=Math.round(ins.r+off)+'px';el.style.left='auto';}};
+ const Eb=horiz?m+(A-E)/2:Math.max(m+A*.55,8+bh+8),Eo=horiz?m+A+8:m+A*.92;
+ side($('tA'),m,m,A,Math.round(A*.17));
+ side($('tE'),Eo,Eb,E,Math.round(E*.2));
+ side($('tI'),m+(A-Sm)/2,m+A+10,Sm,Math.round(Sm*.2));
+ side($('tF'),Eo+(E-Sm)/2,Eb+E+10,Sm,Math.round(Sm*.22));
+ /* Joystick-Bereich: linke untere Ecke + Fläche über der Leiste */
+ const z1=$('jzone'),z2=$('jzone2'),zh=Math.round(h*.62),zx=L?'right':'left',zo=L?'left':'right';
+ z1.style[zx]='0px';z1.style[zo]='auto';z1.style.bottom='0px';z1.style.width=Math.round(ins[L?'r':'l']+leftRes-4)+'px';z1.style.height=zh+'px';
+ z2.style[zx]='0px';z2.style[zo]='auto';z2.style.bottom=Math.round(ins.b+8+bh+6)+'px';z2.style.width=Math.round(Math.min(w*.36,w/2-60))+'px';z2.style.height=Math.max(0,zh-Math.round(ins.b+8+bh+6))+'px';
+ $('touch').classList.toggle('lefty',L);
+ tFit($('tE'),$('tEl'),$('tEl').textContent);tFit($('tA'),$('tAl'),$('tAl').textContent);
+}
+let tLayKey='';setInterval(()=>{const k=isTouch()+'|'+document.body.classList.contains('intitle')+'|'+innerWidth+'x'+innerHeight+'|'+TSET.left+TSET.big;if(k!==tLayKey){tLayKey=k;tLayout();}},400);
+addEventListener('resize',()=>{tLayKey='';});
+
+/* ---------- Schwebender Joystick ---------- */
+const clampV=(v,a,b)=>Math.max(a,Math.min(b,v));
+function joyStart(e){e.preventDefault();e.stopPropagation();if(joy.id!==null)return;if(DQ&&state==='play'){nextLine();return;}
+ joy.id=e.pointerId;try{e.currentTarget.setPointerCapture(e.pointerId);}catch(_){}
+ const ins=insets();if(Math.hypot(e.clientX-JS.home.x,e.clientY-JS.home.y)<=JS.r){JS.cx=JS.home.x;JS.cy=JS.home.y;}
+ else{JS.cx=clampV(e.clientX,ins.l+JS.r+2,innerWidth-ins.r-JS.r-2);JS.cy=clampV(e.clientY,ins.t+JS.r+2,innerHeight-ins.b-JS.r-2);}
+ const J=$('joy');J.classList.remove('home');J.classList.add('act');joyPlace(JS.cx,JS.cy);joyMove2(e);}
+function joyMove2(e){if(e.pointerId!==joy.id)return;const m=JS.r*.72;let dx=e.clientX-JS.cx,dy=e.clientY-JS.cy,l=Math.hypot(dx,dy);
+ if(l>m){const k=(l-m)/l;JS.cx+=dx*k;JS.cy+=dy*k;joyPlace(JS.cx,JS.cy);dx=e.clientX-JS.cx;dy=e.clientY-JS.cy;l=Math.hypot(dx,dy);}
+ $('knob').style.transform='translate('+Math.round(dx)+'px,'+Math.round(dy)+'px)';
+ const n=l/m;if(n<.16||!l){joy.x=joy.y=0;return;}
+ let a=Math.atan2(dy,dx);const s8=Math.round(a/(Math.PI/4))*(Math.PI/4);if(Math.abs(a-s8)<.21)a=s8;/* sanft auf 8 Richtungen einrasten */
+ const g=Math.min(1,(n-.16)/(.55-.16));joy.x=Math.cos(a)*g;joy.y=Math.sin(a)*g;if(Math.abs(joy.x)<1e-6)joy.x=0;if(Math.abs(joy.y)<1e-6)joy.y=0;}
+function joyStop(e){if(e.pointerId!==joy.id)return;joy.id=null;joy.x=joy.y=0;$('knob').style.transform='';const J=$('joy');J.classList.remove('act');J.classList.add('home');joyPlace(JS.home.x,JS.home.y);}
+for(const z of[$('jzone'),$('jzone2')]){z.addEventListener('pointerdown',joyStart);z.addEventListener('pointermove',joyMove2);for(const ev of['pointerup','pointercancel','lostpointercapture'])z.addEventListener(ev,joyStop);}
+
+/* ---------- Ziel der Aktion-Taste (auch schräg daneben) ---------- */
+let tForce=null;const _target0=target;target=function(){return tForce||_target0();};
+function actTarget(){const p=ptile(),f={x:p.x+DX[P.dir],y:p.y+DY[P.dir]};if(canInteract(f.x,f.y))return f;
+ let best=null,bs=-1e9;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const x=p.x+dx,y=p.y+dy;if(!canInteract(x,y))continue;
+  const s=(npcAt(x,y)?10:0)+(dx*DX[P.dir]+dy*DY[P.dir])*2-(dx&&dy?1:0);if(s>bs){bs=s;best={x,y};}}
+ return best||f;}
+function actLabel(t){if(!t||!canInteract(t.x,t.y))return null;const{x,y}=t;
+ if(petAt(x,y))return 'Kraulen';if(npcAt(x,y))return 'Reden';
+ try{if(onFarm()&&aniAt(x,y))return 'Kraulen';}catch(e){}
+ try{if(candyAt(x,y))return 'Kaufen';}catch(e){}
+ if(xdAt(x,y)){const d=xmap.get(K(x,y)).d;return d.t==='stall'?'Kaufen':'Ansehen';}
+ const o=objects.get(K(x,y));if(o){const LB={ladder:'Runter',up:'Hoch',chest:'Öffnen',lager:'Öffnen',bin:'Verkaufen',mail:'Post',board:'Aufträge',forage:'Sammeln',osterei:'Sammeln',reuse:'Leeren',furn:'Benutzen'};if(LB[o.t])return LB[o.t];}
+ const c=onFarm()?crops.get(K(x,y)):null;if(c&&!c.dead&&c.d>=CROPS[c.c].days)return 'Ernten';
+ const b=bAt(x,y);if(b&&b.door&&b.door.x===x&&b.door.y===y)return 'Hinein';
+ return 'Aktion';}
+const ULAB={hoe:'Hacken',can:'Gießen',axe:'Fällen',pick:'Hauen',sickle:'Mähen',rod:'Angeln',sword:'Kämpfen',kescher:'Keschern',netz:'Fangen'};
+function useLabel(){if(FI)return FI.st==='reel'?'Jetzt!':'Ziehen!';const s=P.inv[P.sel];if(!s)return 'Benutzen';const id=s.id.replace(/2$/,''),it=ITEMS[s.id]||{};
+ if(ULAB[id])return ULAB[id];if(it.seed)return 'Säen';if(it.furn)return 'Aufstellen';if(it.place)return 'Setzen';if(it.e)return 'Essen';return 'Benutzen';}
+
+/* ---------- Tasten mit Halten-zum-Wiederholen ---------- */
+const HOLD={};
+function canRep(){if(FI||P.busy||P.cd>0)return false;const s=P.inv[P.sel];if(!s)return false;const it=ITEMS[s.id]||{};if(/^rod/.test(s.id))return false;return !!(it.tool||it.seed);}
+function tbtn2(id,press,rep){const el=$(id);
+ el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{el.setPointerCapture(e.pointerId);}catch(_){}el.classList.add('dn');buzz(8);
+  if(DQ&&id!=='tM'){nextLine();return;}if(id==='tM'){if(state==='play'&&!modalOn())openM('m-menu');return;}if(state!=='play'||modalOn())return;press();if(rep)HOLD[id]={t:0,id:e.pointerId,rep};});
+ const up=()=>{el.classList.remove('dn');delete HOLD[id];};for(const ev of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,up);}
+tbtn2('tA',()=>{tpCancel();if(FI)fishPress();else useTool();},()=>{if(canRep())useTool();});
+tbtn2('tE',()=>{tpCancel();if(FI){fishPress();return;}interact(actTarget());});
+tbtn2('tI',openInv);
+tbtn2('tF',()=>{const t=actTarget();if(npcAt(t.x,t.y)){faceTo(t.x,t.y);tForce=t;try{gift();}finally{tForce=null;}}else gift();});
+tbtn2('tM',()=>{});
+addEventListener('pointerup',e=>{for(const k in HOLD)if(HOLD[k].id===e.pointerId)delete HOLD[k];},true);
+addEventListener('pointercancel',e=>{for(const k in HOLD)if(HOLD[k].id===e.pointerId)delete HOLD[k];},true);
+
+/* ---------- Wegsuche für Tippen-zum-Laufen ---------- */
+let tp=null;const tFree=(x,y)=>inb(x,y)&&!solidAt(x,y);
+function tpFind(s,goalFn,hx,hy,lim){const Wd=W,key=(x,y)=>y*Wd+x,gs=new Map(),par=new Map(),hp=[],sk=key(s.x,s.y);
+ const push=(f,x,y)=>{hp.push([f,x,y]);let i=hp.length-1;while(i>0){const q=(i-1)>>1;if(hp[q][0]<=hp[i][0])break;[hp[q],hp[i]]=[hp[i],hp[q]];i=q;}};
+ const pop=()=>{const top=hp[0],last=hp.pop();if(hp.length){hp[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let j=i;if(l<hp.length&&hp[l][0]<hp[j][0])j=l;if(r<hp.length&&hp[r][0]<hp[j][0])j=r;if(j===i)break;[hp[j],hp[i]]=[hp[i],hp[j]];i=j;}}return top;};
+ const hf=(x,y)=>{const a=Math.abs(x-hx),b=Math.abs(y-hy);return Math.max(a,b)+.414*Math.min(a,b);};
+ gs.set(sk,0);push(hf(s.x,s.y),s.x,s.y);let n=0;
+ while(hp.length&&n++<lim){const[f,x,y]=pop(),k=key(x,y),g=gs.get(k);if(f-hf(x,y)>g+1e-6)continue;
+  if(goalFn(x,y)){const out=[];let c=k;while(c!==sk){out.push({x:c%Wd,y:Math.floor(c/Wd)});c=par.get(c);}return out.reverse();}
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(!tFree(nx,ny))continue;if(dx&&dy&&(!tFree(x+dx,y)||!tFree(x,y+dy)))continue;
+   const ng=g+(dx&&dy?1.414:1),nk=key(nx,ny);if(gs.has(nk)&&gs.get(nk)<=ng)continue;gs.set(nk,ng);par.set(nk,k);push(ng+hf(nx,ny),nx,ny);}}
+ return null;}
+const tpW=t=>({x:(t.x+.5)*T,y:(t.y+.5)*T+5});
+function tpClear(ax,ay,bx,by){const d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d/3);for(let i=1;i<=n;i++){if(!canStand(ax+(bx-ax)*i/n,ay+(by-ay)*i/n))return false;}return true;}
+function tpCancel(){tp=null;if(P)P.goal=null;}
+const npcTile=n=>({x:Math.floor(n.x/T),y:Math.floor((n.y-6)/T)});
+const man1=(t)=>(x,y)=>Math.abs(x-t.x)+Math.abs(y-t.y)===1;
+const che1=(t)=>(x,y)=>Math.max(Math.abs(x-t.x),Math.abs(y-t.y))===1;
+function tpNext(){if(!tp||tp.cur!==P.goal||tp.scene!==scene){tp=null;return null;}
+ if(tp.npc&&tp.npc.vis){const nt=npcTile(tp.npc);if(Math.max(Math.abs(nt.x-tp.tgt.x),Math.abs(nt.y-tp.tgt.y))>1){tp.tgt=nt;const np=tpFind(ptile(),che1(nt),nt.x,nt.y,3000);if(np)tp.path=np;}}
+ if(!tp.path.length){const t=tp;tp=null;tpArrive(t);return null;}
+ let j=0;for(let i=Math.min(tp.path.length-1,10);i>0;i--){const w=tpW(tp.path[i]);if(tpClear(P.x,P.y,w.x,w.y)){j=i;break;}}
+ const w=tpW(tp.path[j]);tp.path.splice(0,j+1);tp.cur=w;return w;}
+function tpArrive(t){const p=ptile();
+ if(t.npc){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;if(npcAt(p.x+dx,p.y+dy)===t.npc){P.cd=0;interact({x:p.x+dx,y:p.y+dy});return;}}return;}
+ if(t.act){if(Math.max(Math.abs(t.act.x-p.x),Math.abs(t.act.y-p.y))<=1&&canInteract(t.act.x,t.act.y)){P.cd=0;interact(t.act);}else faceTo(t.act.x,t.act.y);return;}
+ if(t.face)faceTo(t.face.x,t.face.y);}
+function tapWalk(m){const p=ptile(),npc=npcAt(m.x,m.y),act=!npc&&canInteract(m.x,m.y),solid=!tFree(m.x,m.y);
+ const tgt=npc?npcTile(npc):{x:m.x,y:m.y};let path;
+ if(npc||act||solid){path=tpFind(p,man1(tgt),tgt.x,tgt.y,6000)||tpFind(p,che1(tgt),tgt.x,tgt.y,6000);}
+ else{path=tpFind(p,(x,y)=>x===tgt.x&&y===tgt.y,tgt.x,tgt.y,6000)||tpFind(p,che1(tgt),tgt.x,tgt.y,6000);}
+ if(!path){tp=null;P.goal={x:(m.x+.5)*T,y:Math.max(T,(m.y+.5)*T+5)};return;}
+ tp={path,scene,npc:npc||null,act:act?tgt:null,face:(solid&&!act&&!npc)?tgt:null,tgt,mark:{x:m.x,y:m.y,t:0},cur:null};P.goal=null;P.goal=tpNext();}
+function touchTap(e){if(DQ){nextLine();return;}if(state!=='play'||modalOn())return;if(FI){fishPress();return;}
+ const m=tileAt(e.clientX,e.clientY),p=ptile();
+ if(Math.abs(m.x-p.x)<=1&&Math.abs(m.y-p.y)<=1){if(m.x===p.x&&m.y===p.y)return;tpCancel();buzz(6);
+  if(canInteract(m.x,m.y))interact(m);else{useTool(m);HOLD.cv={t:0,id:e.pointerId,rep:()=>{if(canRep())useTool(m);}};}}
+ else tapWalk(m);}
+
+/* ---------- Anzeige: Tastenbeschriftung, Ziel-Markierung ---------- */
+let tUiT=0;
+function tFit(b,sp,tx){const w=b.clientWidth||70;sp.style.fontSize=Math.max(9,Math.min(w*.21,w*1.35/Math.max(4,tx.length)))+'px';}
+function tUi(){if(!isTouch()||state!=='play')return;
+ const s=P.inv[P.sel],img=$('tAi'),ul=useLabel(),k=FI?'rod':s?iconKey(s.id):'';const src=k?iconURL(k):'';
+ if(img.dataset.k!==k){img.dataset.k=k;if(src)img.src=src;img.style.visibility=src?'visible':'hidden';}
+ if($('tAl').textContent!==ul){$('tAl').textContent=ul;tFit($('tA'),$('tAl'),ul);}$('tA').classList.toggle('dim',!s&&!FI);
+ const at=actTarget(),al=DQ?'Weiter':FI?'Ziehen!':actLabel(at);
+ const tx=al||'Aktion';if($('tEl').textContent!==tx){$('tEl').textContent=tx;tFit($('tE'),$('tEl'),tx);}$('tE').classList.toggle('dim',!al);
+ $('tF').classList.toggle('hide',!(!DQ&&!FI&&npcAt(at.x,at.y)));
+ const ii=$('tIi');if(!ii.dataset.k){const u=iconURL('rucksack');if(u){ii.src=u;ii.dataset.k='1';}}}
+HK.on('update',dt=>{for(const k in HOLD){const h=HOLD[k];if(state!=='play'||modalOn()||DQ){delete HOLD[k];continue;}h.t+=dt;if(h.t>.3)h.rep();}
+ if(tp&&tp.mark)tp.mark.t+=dt;tUiT-=dt;if(tUiT<=0){tUiT=.12;tUi();}});
+HK.on('worldTop',()=>{if(!isTouch()||state!=='play'||modalOn())return;
+ if(tp&&tp.mark&&tp.cur===P.goal){const k=tp.mark,cx=(k.x+.5)*T,cy=(k.y+.5)*T,r=4+Math.sin(k.t*7)*1.2;
+  ctx.strokeStyle='rgba(255,247,160,.95)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(cx,cy+3,r+2,(r+2)*.5,0,0,7);ctx.stroke();
+  const by=cy-9-Math.abs(Math.sin(k.t*5))*3;ctx.fillStyle='#fff7a0';ctx.beginPath();ctx.moveTo(cx-3,by-4);ctx.lineTo(cx+3,by-4);ctx.lineTo(cx,by);ctx.fill();}
+ if(FI||DQ)return;const a=actTarget();if(!canInteract(a.x,a.y))return;
+ const x=a.x*T,y=a.y*T,q=4;ctx.strokeStyle='rgba(120,240,110,.95)';ctx.lineWidth=1.5;ctx.beginPath();
+ for(const[sx,sy,dx,dy]of[[x,y,1,1],[x+T,y,-1,1],[x,y+T,1,-1],[x+T,y+T,-1,-1]]){ctx.moveTo(sx+dx*q,sy+dy*.75);ctx.lineTo(sx+dx*.75,sy+dy*.75);ctx.lineTo(sx+dx*.75,sy+dy*q);}ctx.stroke();});
+HK.on('toTitle',()=>{tp=null;for(const k in HOLD)delete HOLD[k];});
+
+/* ---------- Einstellungen im Menü ---------- */
+function tsBtns(){$('b-tside').textContent='Joystick: '+(TSET.left?'rechts (Linkshänder)':'links');$('b-tbig').textContent='Tasten: '+(TSET.big?'groß':'normal');$('b-tvib').textContent='Vibration: '+(TSET.vib?'an':'aus');
+ if(!navigator.vibrate)$('b-tvib').style.display='none';}
+$('b-tside').onclick=()=>{TSET.left=TSET.left?0:1;tsSave();tsBtns();tLayKey='';tLayout();};
+$('b-tbig').onclick=()=>{TSET.big=TSET.big?0:1;tsSave();tsBtns();tLayKey='';tLayout();};
+$('b-tvib').onclick=()=>{TSET.vib=TSET.vib?0:1;tsSave();tsBtns();buzz(30);};
+tsBtns();
+
+window.KH={get tp(){return tp},joy,ptile,get tv(){return{state,scene,camX,camY,S,P}},actTarget,tLayout,TSET,get JS(){return JS},HK,icon16,I32,ITEMS,musRender,get MUS(){return MUS},SONGS,icon,insSpr,spr,addSecret,addLore,get BUGS(){return BUGS},INSDATA,openMuseum,quizOffer,quizNew,makeQ,mineGen,openSecret,checkBadges,BADGES,netSwing,get DQ(){return DQ},gift,npcAt,target,openLetter,openBoard,get festToday(){return festToday},newQuest,checkHeartMail,sendMail,get HOUSE(){return HOUSE},enterHouse,openAnimals,doBuild,BUILDS,get anis(){return anis},setupBuildings,get pet(){return pet},openCreator,renderSlots,parentGate,get SET(){return SET},setPlayMin:m=>{playMs=m*60000-500;},get G(){return G},P,crops,soil,get objects(){return objects},get M(){return M},enterMine,leaveMine,hurt,get npcs(){return npcs},endDay,showSummary,openShop,castRod,fishPress,get FI(){return FI},interact,useTool,talk};
 newGame();applyTheme();state='title';updTitleBtns();
 requestAnimationFrame(loop);
 }
