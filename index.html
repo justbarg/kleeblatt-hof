@@ -1681,7 +1681,7 @@ function cowSprite(f){return mk(32,24,g=>{const w='#f6f2ea',k='#2a2626',l=[f===1
  O(g,w,27,9,4,4);R(g,'#f0b0b0',27,12,5,4);R(g,'#8a5050',28,14,1,1);R(g,'#8a5050',30,14,1,1);R(g,'#141414',27,8,1,1);R(g,k,25,6,3,2);R(g,'#e8e0c0',26,4,1,2);R(g,'#e8e0c0',29,4,1,2);R(g,w,23,7,2,2);});}
 const flipCv=c=>mk(c.width,c.height,g=>{g.translate(c.width,0);g.scale(-1,1);g.drawImage(c,0,0);});
 function aniSpr(a,f,left){const key=(a.k==='kuh'?'cow':'ch'+(a.col||0))+f+(left?'L':'R');return spr(key,()=>{const c=a.k==='kuh'?cowSprite(f):chickenSprite(a.col||0,f);return left?flipCv(c):c;});}
-const aniOut=()=>onFarm()&&G.time>=420&&G.time<1140&&!G.rain&&G.season!==3;
+const aniOut=()=>onFarm()&&G.time>=360&&G.time<1200&&!G.rain;
 function aniPlace(){anis.length=0;if(!G||!G.animals||!onFarm())return;for(const a of G.animals){const p=PEN[ANI[a.k].home];if(!G.built[ANI[a.k].home])continue;
  anis.push({d:a,k:a.k,col:a.col,x:(rnd(p.x0+1,p.x1)+.5)*T,y:(rnd(p.y0+1,p.y1)+1)*T-2,tx:null,ty:null,wait:Math.random()*3,anim:0,left:Math.random()<.5,peck:0,vis:false});}}
 function updAnis(dt){const out=aniOut();for(const e of anis){e.vis=out;if(!out)continue;e.anim+=dt;const p=PEN[ANI[e.k].home];
@@ -1705,6 +1705,7 @@ let aniKind='coop';
 function openAnimals(k){aniKind=k;renderAnimals();openM('m-ani');}
 function renderAnimals(){const k=aniKind,kind=k==='coop'?'huhn':'kuh',A=ANI[kind],list=(G.animals||[]).filter(a=>a.k===kind),tr=(G.trough||{})[k]||0,st=(G.store||{})[k]||{},prod=Object.entries(st).filter(([,n])=>n>0);
  let h='<h2>'+(k==='coop'?'Hühnerstall':'Kuhstall')+'</h2>';
+ if(list.length&&!aniOut())h+='<p class="hint" style="margin:0 0 6px">'+(G.rain?'Es regnet, deshalb bleiben deine Tiere heute lieber im Stall.':'Deine Tiere schlafen gerade im Stall. Ab 6 Uhr morgens sind sie wieder draußen im Gehege.')+'</p>';
  h+='<div class="rec"><img alt="" src="'+icon('heu').url+'"><span style="flex:1">Heu im Futtertrog: <b style="font-weight:400;color:#8a1a3a">'+tr+'</b>'+(list.length?' (reicht für '+Math.floor(tr/list.length)+' Tage)':'')+'<small style="display:block;font-size:16px;color:#7a5a3a">Jedes Tier frisst 1 Heu pro Nacht. Nur satte Tiere geben '+(kind==='huhn'?'Eier':'Milch')+'.</small></span><button class="btn" id="an-fill"'+(count('heu')?'':' disabled')+'>Heu nachfüllen ('+count('heu')+')</button></div>';
  h+='<div class="rec"><span style="flex:1">'+(prod.length?prod.map(([id,n])=>'<img alt="" src="'+icon(id).url+'" style="width:24px;height:24px;vertical-align:middle;image-rendering:pixelated"> '+n+'× '+ITEMS[id].n).join(', '):'Noch nichts zum Einsammeln.')+'</span><button class="btn" id="an-take"'+(prod.length?'':' disabled')+'>Einsammeln</button></div>';
  h+='<h3>Deine Tiere ('+list.length+' von '+A.cap+')</h3>';
