@@ -232,6 +232,7 @@ button.vs{cursor:pointer}
 .binsel{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;max-height:46vh;overflow:auto;padding:2px}
 .bs{position:relative;background:#efdcae;border:2px solid #c9a46a;border-radius:6px;padding:4px 2px 2px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1}
 .bs img{width:32px;height:32px;image-rendering:pixelated}.bs b{font-weight:400;font-size:17px}.bs small{font-size:14px;color:#7a5a3a}
+.bs.empty{background:#e6d2a4;border-style:dashed;min-height:52px;cursor:default}.binsel.lg{max-height:30vh}
 .bs.on{background:#d8f0c0;border-color:#3a9a3a;box-shadow:0 0 0 2px #8ad07a}.bs i{position:absolute;top:1px;right:4px;font-style:normal;color:#2f7a2a;font-size:18px}
 </style>
 <div id="m-bin" class="modal"><div class="box panel" id="binbox" style="width:min(620px,96vw)"></div></div>
@@ -275,7 +276,7 @@ button.vs{cursor:pointer}
 <dt>Touch</dt><dd>Joystick links: laufen. „Benutzen“: Werkzeug. „Aktion“: sprechen, ernten, Türen. Auf ein Nachbarfeld tippen benutzt es direkt. Weiter weg tippen: dorthin laufen.</dd>
 </dl>
 <h3>So geht's</h3>
-<p style="margin:4px 0">Boden mit der Hacke lockern, Samen pflanzen und jeden Tag gießen. Reife Pflanzen mit E ernten. An der Versandkiste neben deinem Haus wählst du mit E alles aus, was du verkaufen möchtest: Über Nacht wird alles bezahlt. Werkzeuge kosten Energie. Iss etwas oder schlafe in deinem Bett. Um 2 Uhr nachts fällst du vor Müdigkeit um.</p>
+<p style="margin:4px 0">Boden mit der Hacke lockern, Samen pflanzen und jeden Tag gießen. Reife Pflanzen mit E ernten. An der Versandkiste neben deinem Haus wählst du mit E alles aus, was du verkaufen möchtest: Über Nacht wird alles bezahlt. Daneben steht die Lagerkiste: Dort kannst du Werkzeuge und Vorräte aufbewahren, damit im Rucksack Platz bleibt. Werkzeuge kosten Energie. Iss etwas oder schlafe in deinem Bett. Um 2 Uhr nachts fällst du vor Müdigkeit um.</p>
 <p style="margin:4px 0">Gretas Laden (9–17 Uhr) liegt im Dorf östlich deines Hofs. Dort gibt es Samen, Werkzeuge, Möbel und unter „Bauen“ Hühnerstall, Kuhstall, Gewächshaus und den Ausbau deines Hauses. Im Gewächshaus wächst alles zu jeder Jahreszeit.</p>
 <h3>Tiere und Haus</h3>
 <p style="margin:4px 0">Hühner legen Eier, Kühe geben Milch, wenn du sie fütterst (Heu in die Futterkrippe) und streichelst. Im Haus kochst du am Herd Pfannkuchen, Kuchen, Käse und mehr. Am Kleiderschrank änderst du deine Figur. Möbel stellst du im Haus mit „Benutzen“ auf. Dein Haustier freut sich jeden Tag über Streicheleinheiten.</p>
@@ -1325,6 +1326,7 @@ function drawObj(o,x,y,dt){const xm=X&&onFarm(),X0=x*T,Y=y*T,s=xm?3:G.season;{co
  case 'ladder':case 'up':ctx.drawImage(spr('lad'+o.t,()=>ladderSprite(o.t==='up')),X,Y);break;
  case 'chest':ctx.drawImage(spr('chest'+(o.open?1:0),()=>chestSprite(o.open)),X,Y);break;
  case 'furn':if(!o.part)drawFurn(o,x,y);break;
+ case 'lager':ctx.drawImage(spr('lager',lagerSprite),X,Y);break;
  case 'mail':ctx.drawImage(spr('mail'+(unread().length?1:0),()=>mailSprite(unread().length>0)),X,Y-8);break;
  case 'board':ctx.drawImage(spr('board',boardSprite),X-8,Y-16);break;
  case 'osterei':ctx.drawImage(spr('egg'+o.c,()=>eggSprite(EGGC[o.c])),X,Y+1);break;
@@ -2953,6 +2955,32 @@ $('binbox').addEventListener('click',e=>{const b=e.target.closest('[data-bsel]')
  if(e.target.id==='bin-back'){const left=[];for(const it of G.bin){if(canAdd(it.id))add(it.id,it.n,true);else left.push(it);}G.bin=left;refreshBar();toast(left.length?'Rucksack voll! Ein Teil bleibt in der Kiste.':'Alles zurück im Rucksack.');renderBin();return;}
  if(e.target.id==='bin-go'){let n=0,g=0;for(const i of[...binSel].sort((a,b)=>a-b)){const s=P.inv[i];if(!sellable(s))continue;G.bin.push({id:s.id,n:s.n});n+=s.n;g+=ITEMS[s.id].p*s.n;P.inv[i]=null;}
   binSel=new Set();refreshBar();sfx('coin');closeM();toast(n+(n===1?' Sache':' Sachen')+' in die Versandkiste gelegt. Morgen früh gibt es '+g+' g!');}});
+
+/* ---------- Lagerkiste neben dem Wohnhaus ---------- */
+const LAGER_N=36;
+function lagerInit(){G.lager=G.lager||Array(LAGER_N).fill(null);while(G.lager.length<LAGER_N)G.lager.push(null);G.lagerPos=fixedSpot('lager',[[15,7],[15,8],[6,7],[16,7],[7,7]]);}
+HK.on('load',lagerInit);HK.on('newGame',lagerInit);
+const isSpotL=(x,y)=>G&&G.lagerPos&&G.lagerPos.x===x&&G.lagerPos.y===y;
+{const r0=reserved;reserved=function(x,y){return r0(x,y)||(onFarm()&&isSpotL(x,y));};}
+function lagerSprite(){return mk(16,16,g=>{R(g,'#4a2a10',1,4,14,11);R(g,'#9a6232',2,5,12,9);R(g,'#b8803e',2,5,12,2);for(const y of[8,11])R(g,'#7a4a22',2,y,12,1);
+ R(g,'#6e7680',1,4,2,11);R(g,'#6e7680',13,4,2,11);R(g,'#c8d0d8',1,4,1,11);R(g,'#4a2a10',1,3,14,2);R(g,'#c89a4a',2,3,12,1);R(g,'#e0a826',7,6,2,3);R(g,'#3a2a10',7,8,2,1);});}
+lagerSprite=wrapP(lagerSprite,{k:.45});
+I32.lager=g=>{fillPoly(g,'#4a2a10',[[3,9],[29,9],[29,29],[3,29]]);R(g,'#9a6232',4,10,24,18);R(g,'#b8803e',4,10,24,3);for(const y of[16,22])R(g,'#7a4a22',4,y,24,1);
+ R(g,'#6e7680',3,8,4,22);R(g,'#6e7680',25,8,4,22);R(g,'#c8d0d8',3,8,1,22);R(g,'#c8d0d8',25,8,1,22);fillPoly(g,'#5a3416',[[3,9],[6,4],[26,4],[29,9]]);fillPoly(g,'#b07438',[[5,8],[7,5],[25,5],[27,8]]);
+ R(g,'#e0a826',14,11,4,6);R(g,'#fff0a0',14,11,2,1);R(g,'#3a2a10',15,14,2,2);};
+function lagerHTML(arr,side,n){let h='';for(let i=0;i<n;i++){const s=arr[i];h+=s?'<button class="bs" data-lg="'+side+':'+i+'" title="'+ITEMS[s.id].n+'"><img alt="" src="'+icon(s.id).url+'"><b>'+(s.n>1?s.n:'&nbsp;')+'</b></button>':'<span class="bs empty"></span>';}return h;}
+function openLager(){const h='<h2>Lagerkiste</h2><p class="hint" style="margin:0 0 6px">Tippe etwas an, um es zwischen Rucksack und Kiste hin- und herzulegen. Hier kannst du Werkzeuge und Vorräte aufbewahren, die du gerade nicht brauchst.</p>'
+ +'<h3 style="margin:4px 0">Rucksack</h3><div class="binsel lg">'+lagerHTML(P.inv,'r',P.invSize)+'</div><div class="row" style="margin:6px 0"><button class="btn" id="lg-allin">Alles außer Werkzeugen einlagern</button></div>'
+ +'<h3 style="margin:4px 0">Kiste ('+G.lager.filter(Boolean).length+' von '+LAGER_N+' Plätzen belegt)</h3><div class="binsel lg">'+lagerHTML(G.lager,'k',LAGER_N)+'</div><div class="row end"><button class="btn" data-close>Fertig</button></div>';
+ $('binbox').innerHTML=h;openM('m-bin');}
+function intoArr(arr,n,s){if(!ITEMS[s.id].tool)for(let i=0;i<n;i++){const t=arr[i];if(t&&t.id===s.id){t.n+=s.n;return true;}}for(let i=0;i<n;i++)if(!arr[i]){arr[i]={id:s.id,n:s.n};return true;}return false;}
+$('binbox').addEventListener('click',e=>{const b=e.target.closest('[data-lg]');if(b){const[side,i]=b.dataset.lg.split(':'),k=+i;
+  if(side==='r'){const s=P.inv[k];if(!s)return;if(!intoArr(G.lager,LAGER_N,s)){toast('Die Kiste ist voll!');return;}P.inv[k]=null;}
+  else{const s=G.lager[k];if(!s)return;if(!intoArr(P.inv,P.invSize,s)){toast('Dein Rucksack ist voll!');return;}G.lager[k]=null;}
+  sfx('pick');refreshBar();openLager();return;}
+ if(e.target.id==='lg-allin'){let full=false;for(let i=0;i<P.invSize;i++){const s=P.inv[i];if(!s||ITEMS[s.id].tool)continue;if(intoArr(G.lager,LAGER_N,s))P.inv[i]=null;else full=true;}if(full)toast('Die Kiste ist voll!');sfx('pick');refreshBar();openLager();}});
+HK.on('interact',(x,y)=>{if(!onFarm())return false;const o=objects.get(K(x,y));if(o&&o.t==='lager'){sfx('pick');openLager();return true;}return false;});
+HK.on('canInteract',(x,y)=>{if(!onFarm())return false;const o=objects.get(K(x,y));return !!(o&&o.t==='lager');});
 
 window.KH={HK,icon16,I32,ITEMS,musRender,get MUS(){return MUS},SONGS,icon,insSpr,spr,addSecret,addLore,get BUGS(){return BUGS},INSDATA,openMuseum,quizOffer,quizNew,makeQ,mineGen,openSecret,checkBadges,BADGES,netSwing,get DQ(){return DQ},gift,npcAt,target,openLetter,openBoard,get festToday(){return festToday},newQuest,checkHeartMail,sendMail,get HOUSE(){return HOUSE},enterHouse,openAnimals,doBuild,BUILDS,get anis(){return anis},setupBuildings,get pet(){return pet},openCreator,renderSlots,parentGate,get SET(){return SET},setPlayMin:m=>{playMs=m*60000-500;},get G(){return G},P,crops,soil,get objects(){return objects},get M(){return M},enterMine,leaveMine,hurt,get npcs(){return npcs},endDay,showSummary,openShop,castRod,fishPress,get FI(){return FI},interact,useTool,talk};
 newGame();applyTheme();state='title';updTitleBtns();
